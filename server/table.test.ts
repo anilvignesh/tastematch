@@ -60,6 +60,17 @@ describe('Table', () => {
     expect(t.view(a).cart).toEqual([]);
     expect(t.send(a)).toBeNull();
   });
+  it('logs live moments: joins, adds (not removals), sends and seen, keeping the last 20', () => {
+    const t = new Table();
+    const a = t.join(P('Anil'))!;
+    t.setCart(a, id('Butter Naan'), 2); t.setCart(a, id('Butter Naan'), 1); t.setCart(a, id('Butter Naan'), 3);
+    const o = t.send(a)!; t.seen(o.number);
+    expect(t.view(a).events.map((e) => e.text)).toEqual([
+      'Anil joined the table', 'Anil added Butter Naan', 'Anil added Butter Naan', `Anil sent order #${o.number} to the kitchen`, `The kitchen is cooking order #${o.number}`,
+    ]);
+    for (let i = 0; i < 30; i++) t.setCart(a, id('Butter Naan'), i + 1);
+    expect(t.view(a).events).toHaveLength(20);
+  });
   it('rates only ordered dishes', () => {
     const t = new Table();
     const a = t.join(P('A'))!;

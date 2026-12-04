@@ -1,10 +1,13 @@
+import NumberFlow from '@number-flow/react';
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { dish } from '../../shared/menu.ts';
 import type { ClientMsg, TableView } from '../../shared/protocol.ts';
 import { REWARD_AT, earn, useAccount } from '../lib/account.ts';
-import { Bao, BaoSays } from '../ui/Bao.tsx';
+import { buzz } from '../lib/feedback.ts';
+import { Bao } from '../ui/Bao.tsx';
+import { Emoji } from '../ui/Emoji.tsx';
 import { DishArt } from '../ui/DishArt.tsx';
 import { Bar, Dock, rupees } from '../ui/bits.tsx';
 
@@ -26,13 +29,17 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
   }, [view.orders]);
 
   const ordered = [...new Set(view.orders.flatMap((o) => o.lines.map((l) => l.dishId)))];
+  // "Did it match?" opens once the kitchen has the order, not the second it is sent.
+  const rateable = [...new Set(view.orders.filter((o) => o.seen).flatMap((o) => o.lines.map((l) => l.dishId)))];
   const myRatings = (id: number) => (view.me ? view.ratings[id]?.[view.me] : undefined);
   const rate = (id: number, value: 1 | 0 | -1) => {
     const first = myRatings(id) === undefined;
+    buzz(value === 1 ? 'success' : 'tap');
     send({ t: 'rate', dishId: id, value });
     if (first) { earn(20, `rated-${id}`); if (braveIds.has(id)) earn(50, 'Brave Bite'); }
   };
   const allRated = ordered.length > 0 && ordered.every((id) => myRatings(id) !== undefined);
+  const waiting = ordered.length > 0 && rateable.length === 0;
   const points = account?.points ?? 0;
 
   return (
@@ -99,12 +106,17 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
         </section>
       )}
 
-      {ordered.length > 0 && (
+      {waiting && (
+        <div className="flex items-center gap-3 rounded-[24px] border border-dashed border-line p-4 text-[14px] text-sub">
+          <Bao mood="thinking" size={48} />Once the kitchen picks up your order, I'll ask how each dish was.
+        </div>
+      )}
+      {rateable.length > 0 && (
         <section aria-labelledby="rate-h">
           <h2 id="rate-h" className="font-display text-[26px] leading-none">Did it match?</h2>
           <p className="mb-3 mt-1 text-[14px] text-sub">After you eat, tell Bao. Every rating teaches your passport. +20 points each.</p>
           <ul className="space-y-2">
-            {ordered.map((id) => {
+            {rateable.map((id) => {
               const d = dish(id), r = myRatings(id);
               return (
                 <li key={id} className="flex items-center gap-3 rounded-2xl border border-line bg-card p-2.5">
@@ -129,18 +141,17 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
           <div className="flex items-center gap-3">
             <Bao mood={allRated ? 'happy' : 'idle'} tummy={allRated ? 1 : 0.85} size={56} />
             <div className="flex-1">
-              <div className="font-semibold">{points} points</div>
+              <div className="font-display text-[22px] leading-none"><NumberFlow value={points} /> <span className="font-sans text-[14px] font-semibold">points</span></div>
               <div className="text-[13px] text-sub">{points >= REWARD_AT ? 'Free dessert unlocked for your next visit (sample reward).' : `${REWARD_AT - points} more for a free dessert next visit`}</div>
             </div>
           </div>
           <div className="mt-3"><Bar value={(points / REWARD_AT) * 100} color="#C8432B" label="Points to free dessert" /></div>
-          {account.badges.filter((b) => !b.startsWith('rated-')).length > 0 && <div className="mt-3 flex flex-wrap gap-2">{account.badges.filter((b) => !b.startsWith('rated-')).map((b) => <span key={b} className="rounded-full bg-card px-3 py-1 text-[13px] font-semibold">🏅 {b}</span>)}</div>}
+          {account.badges.filter((b) => !b.startsWith('rated-')).length > 0 && <div className="mt-3 flex flex-wrap gap-2">{account.badges.filter((b) => !b.startsWith('rated-')).map((b) => <span key={b} className="inline-flex items-center gap-1.5 rounded-full bg-card py-1 pl-1.5 pr-3 text-[13px] font-semibold"><Emoji name={b === 'Brave Bite' ? 'compass' : 'trophy'} size={20} />{b}</span>)}</div>}
         </section>
       )}
 
-      {allRated && <BaoSays mood="happy" tummy={1}>Tummy full. Your passport just got smarter for next time.</BaoSays>}
 
-      {view.cart.length > 0 && <Dock><button type="button" className="btn btn-primary w-full" disabled={!view.me} onClick={() => send({ t: 'send' })}>Send to kitchen · {rupees(view.total)}</button></Dock>}
+      {view.cart.length > 0 && <Dock><button type="button" className="btn btn-primary w-full" disabled={!view.me} onClick={() => { buzz('success'); send({ t: 'send' }); }}>Send to kitchen · {rupees(view.total)}</button></Dock>}
     </div>
   );
 }

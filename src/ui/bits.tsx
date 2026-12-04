@@ -2,7 +2,7 @@ import { motion } from 'motion/react';
 import type { ReactNode } from 'react';
 
 export function MatchPill({ score, small = false }: { score: number; small?: boolean }) {
-  const tone = score >= 75 ? 'bg-forest text-card' : score >= 55 ? 'bg-saffron-soft text-ink' : 'bg-line text-sub';
+  const tone = score >= 75 ? 'bg-forest text-card' : score >= 55 ? 'bg-saffron-soft text-ink' : 'border border-line bg-card text-ink';
   return <span className={`inline-flex items-center rounded-full font-semibold tabular-nums ${tone} ${small ? 'px-2 py-0.5 text-[12px]' : 'px-2.5 py-1 text-[13px]'}`}>{score}% match</span>;
 }
 
@@ -14,7 +14,7 @@ export function Chip({ children, active = false, onClick, tone = 'default' }: { 
 }
 
 export function Screen({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`mx-auto flex min-h-dvh w-full max-w-[460px] flex-col px-5 pb-28 pt-5 ${className}`}>{children}</div>;
+  return <div className={`mx-auto flex min-h-dvh w-full max-w-[460px] flex-col px-5 pb-36 pt-5 ${className}`}>{children}</div>;
 }
 
 /** Pinned bottom action area: one primary action, always in the same place. */

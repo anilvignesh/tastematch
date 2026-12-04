@@ -1,0 +1,54 @@
+import { motion } from 'motion/react';
+import { useState } from 'react';
+import { buildPassport, simulateOrders } from '../../shared/imports.ts';
+import { RESTAURANT } from '../../shared/menu.ts';
+import type { DietChoice, Passport } from '../../shared/types.ts';
+import { loginGuest } from '../lib/account.ts';
+import { buzz } from '../lib/feedback.ts';
+import { Bao } from '../ui/Bao.tsx';
+import { Emoji, type EmojiName } from '../ui/Emoji.tsx';
+import { Screen } from '../ui/bits.tsx';
+
+/** Four ready-made tastes, so a judge scanning the QR is at the table in two taps. Sample data. */
+const PRESETS: { emoji: EmojiName; title: string; line: string; seed: string; diet: DietChoice; heat: number }[] = [
+  { emoji: 'hot_pepper', title: 'Bring the heat', line: 'Spicy, smoky, non-veg', seed: 'arjun-3', diet: 'Non-veg', heat: 3 },
+  { emoji: 'butter', title: 'Comfort food', line: 'Creamy, mild, veg', seed: 'naomi', diet: 'Veg', heat: 1 },
+  { emoji: 'lemon', title: 'Fresh and tangy', line: 'Zingy, light, veg', seed: 'tang-9', diet: 'Veg', heat: 2 },
+  { emoji: 'shortcake', title: 'Sweet tooth', line: 'Desserts first, anything goes', seed: 'sweet-4', diet: 'Non-veg', heat: 1 },
+];
+
+export function GuestStart({ code, onFull }: { code: string; onFull: () => void }) {
+  const [name, setName] = useState('');
+  const pick = (i: number) => {
+    const pr = PRESETS[i];
+    const p: Passport = buildPassport({ name: name.trim() || 'Guest', orders: simulateOrders(pr.seed, ['Zomato', 'Swiggy']), diet: pr.diet, allergies: [], heatMax: pr.heat, sources: [] });
+    buzz('success');
+    loginGuest(p);
+  };
+  return (
+    <Screen>
+      <div className="flex flex-col items-center gap-2 pt-2 text-center">
+        <Bao mood="happy" size={110} />
+        <div className="eyebrow">Table {code} · {RESTAURANT.name}</div>
+        <h1 className="font-display text-[34px] leading-[1.05]">Join in two taps</h1>
+        <p className="text-sub">Pick the taste closest to yours. Bao sorts the menu for the whole table.</p>
+      </div>
+      <label className="mt-5 block">
+        <span className="mb-1.5 block text-[14px] font-semibold">Your first name <span className="font-normal text-sub">(optional)</span></span>
+        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={20} autoComplete="given-name" placeholder="Guest" className="h-13 h-[52px] w-full rounded-2xl border border-line bg-card px-4 text-[17px] outline-none focus:border-forest" />
+      </label>
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        {PRESETS.map((p, i) => (
+          <motion.button key={p.title} type="button" onClick={() => pick(i)} whileTap={{ scale: 0.96 }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}
+            className="flex flex-col items-start gap-2 rounded-[22px] border border-line bg-card p-4 text-left hover:border-forest">
+            <Emoji name={p.emoji} size={44} />
+            <span className="font-display text-[19px] leading-tight">{p.title}</span>
+            <span className="text-[13px] text-sub">{p.line}</span>
+          </motion.button>
+        ))}
+      </div>
+      <button type="button" onClick={onFull} className="mt-5 min-h-11 w-full text-[15px] font-semibold text-forest underline underline-offset-4">Use my real taste: build a passport</button>
+      <p className="mt-1 text-center text-[12px] text-sub">Guest tastes are sample data.</p>
+    </Screen>
+  );
+}

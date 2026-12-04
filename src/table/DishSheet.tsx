@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { canEat, match, reason } from '../../shared/match.ts';
 import type { Dish, Passport } from '../../shared/types.ts';
 import { DishArt } from '../ui/DishArt.tsx';
+import { Emoji, aromaEmoji } from '../ui/Emoji.tsx';
 import { Radar } from '../ui/Radar.tsx';
 import { Heat, MatchPill, rupees } from '../ui/bits.tsx';
 
@@ -28,7 +29,7 @@ function Body({ dish, me, inCart, onSet }: { dish: Dish; me: Passport; inCart: n
   return (
     <>
       <div className="overflow-y-auto px-5 pb-4">
-        <div className="relative -mx-5 mb-3 flex justify-center bg-gradient-to-b from-saffron-soft to-paper py-4"><DishArt dish={dish} size={190} /></div>
+        <div className="relative -mx-5 mb-3 flex justify-center py-5" style={{ background: `radial-gradient(110% 90% at 50% 15%, ${dish.art.sauce}40, ${dish.art.sauce}12 60%, #F5EFE3)` }}><DishArt dish={dish} size={210} /></div>
         <div className="eyebrow">{dish.course}{dish.tags.length ? ` · ${dish.tags.join(' · ')}` : ''}</div>
         <Drawer.Title className="mt-1 font-display text-[30px] leading-tight">{dish.name}</Drawer.Title>
         <div className="mt-2 flex flex-wrap items-center gap-2"><MatchPill score={score} /><span className="text-[15px] text-sub">{reason(me, dish)}</span></div>
@@ -55,7 +56,7 @@ function Body({ dish, me, inCart, onSet }: { dish: Dish; me: Passport; inCart: n
             <div className="flex gap-1" aria-label={`Aroma strength ${dish.aromaStrength} of 3`}>{[1, 2, 3].map((i) => <span key={i} className={`h-2 w-6 rounded-full ${i <= dish.aromaStrength ? 'bg-saffron' : 'bg-line'}`} />)}</div>
             <span className="text-[14px] text-sub">{['', 'Gentle', 'Fragrant', 'Bold'][dish.aromaStrength]}</span>
           </div>
-          <div className="mt-2 flex flex-wrap gap-2">{dish.aroma.map((a) => <span key={a} className="rounded-full bg-paper px-3 py-1 text-[14px]">{a}</span>)}</div>
+          <div className="mt-2 flex flex-wrap gap-2">{dish.aroma.map((a) => <span key={a} className="inline-flex items-center gap-1.5 rounded-full bg-paper py-1 pl-1.5 pr-3 text-[14px]"><Emoji name={aromaEmoji(a)} size={22} />{a}</span>)}</div>
         </section>
         <section className="mt-3 rounded-2xl border border-line bg-card p-4">
           <h3 className="font-semibold">What diners say</h3>

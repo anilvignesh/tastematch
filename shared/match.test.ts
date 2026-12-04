@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildPassport, simulateOrders } from './imports.ts';
-import { canEat, match, qtyFor, reason, tableMenu } from './match.ts';
+import { canEat, match, qtyFor, reason, shareReason, tableMenu } from './match.ts';
 import { MENU, dishByName } from './menu.ts';
 import type { Passport } from './types.ts';
 
@@ -86,5 +86,29 @@ describe('passport', () => {
     expect(Math.max(...Object.values(p.dna))).toBe(1);
     expect(p.persona).toBeTruthy();
     expect(p.favourites.length).toBeGreaterThan(0);
+  });
+});
+
+describe('shareReason', () => {
+  const people = [
+    { id: 'a', name: 'Anil', diet: 'Non-veg' as const, allergies: [] },
+    { id: 'n', name: 'Naomi', diet: 'Veg' as const, allergies: ['nuts' as const] },
+  ];
+  it('says everyone is happy when the lowest score is 70+', () => {
+    expect(shareReason(d('Dal Makhani'), people, { a: 72, n: 81 })).toBe("Everyone scores 70%+ · Safe for Naomi's nuts allergy");
+  });
+  it('names the top fan when scores are uneven', () => {
+    expect(shareReason(d('Paneer Tikka'), people, { a: 90, n: 50 })).toBe("Top pick for Anil · Safe for Naomi's nuts allergy");
+  });
+  it('mentions a strict diet when nobody has an allergy', () => {
+    const p2 = [people[0], { ...people[1], allergies: [] }];
+    expect(shareReason(d('Dal Makhani'), p2, { a: 50, n: 60 })).toBe("Works for Naomi's Veg diet");
+  });
+  it('says "your" for the viewer', () => {
+    const p3 = [{ ...people[1], id: 'n', name: 'you' }, people[0]];
+    expect(shareReason(d('Dal Makhani'), p3, { a: 90, n: 50 })).toBe('Top pick for Anil · Safe for your nuts allergy');
+  });
+  it('alone, falls back to a personal line', () => {
+    expect(shareReason(d('Dal Makhani'), [people[0]], { a: 40 })).toBe('Suits your passport');
   });
 });

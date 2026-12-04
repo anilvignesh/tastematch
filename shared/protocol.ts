@@ -7,13 +7,16 @@ export interface MemberView {
 }
 export interface CartLine { dishId: number; qty: number; by: string[] }
 export interface OrderView { number: number; lines: { dishId: number; qty: number }[]; total: number; sentAt: number; seen: boolean }
+export interface TableEvent { id: number; kind: 'join' | 'add' | 'send' | 'seen'; who: string; text: string; at: number }
 export interface TableView {
   code: string; me: string | null; members: MemberView[]; menu: TableMenu; cart: CartLine[]; total: number;
   orders: OrderView[]; ratings: Record<number, Record<string, 1 | 0 | -1>>;
+  /** Recent activity, newest last, so phones can show live moments. */
+  events: TableEvent[];
 }
 export interface StaffTable {
   code: string; people: { name: string; diet: string; allergies: string[]; heatMax: number; persona: string }[];
-  orders: OrderView[]; harmony: number;
+  orders: OrderView[]; harmony: number; events: TableEvent[];
 }
 export interface StaffView {
   tables: StaffTable[];

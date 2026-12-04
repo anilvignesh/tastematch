@@ -40,7 +40,8 @@ export const useAccount = () => useSyncExternalStore(subscribe, read, () => null
 export const getAccount = read;
 
 export const validMobile = (m: string) => /^[6-9]\d{9}$/.test(m);
-export const maskMobile = (m: string) => `${m.slice(0, 2)}••••••${m.slice(-2)}`;
+export const maskMobile = (m: string) => (m === GUEST ? 'Guest' : `${m.slice(0, 2)}••••••${m.slice(-2)}`);
+export const GUEST = 'guest';
 
 export function login(mobile: string) {
   const cur = read();
@@ -48,6 +49,8 @@ export function login(mobile: string) {
   write({ mobile, passport: null, points: 0, badges: [], rated: {} });
 }
 export const logout = () => write(null);
+/** Guest: a ready-made passport for a 2-tap demo. No mobile number. */
+export function loginGuest(p: Passport) { write({ mobile: GUEST, passport: p, points: 0, badges: [], rated: {} }); }
 export function update(fn: (a: Account) => Account) { const a = read(); if (a) write(fn(a)); }
 export const savePassport = (p: Passport) => update((a) => ({ ...a, passport: p }));
 

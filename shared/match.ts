@@ -97,3 +97,20 @@ export function tableMenu(passports: Passport[], menu: Dish[]): TableMenu {
   const hiddenForTable = menu.filter((d) => passports.some((p) => !canEat(p, d))).length;
   return { share, people, harmony, hiddenForTable };
 }
+
+/** One short line on why a shared dish suits this table. Plain words, at most two parts. */
+export function shareReason(d: Dish, people: { id: string; name: string; diet: Passport['diet']; allergies: Passport['allergies'] }[], scores: Record<string, number>): string {
+  const parts: string[] = [];
+  const vals = people.map((p) => scores[p.id] ?? 0);
+  if (people.length === 0) return '';
+  const top = people.reduce((a, b) => ((scores[b.id] ?? 0) > (scores[a.id] ?? 0) ? b : a));
+  if (people.length > 1 && Math.min(...vals) >= 70) parts.push(`Everyone scores 70%+`);
+  else if ((scores[top.id] ?? 0) >= 80) parts.push(people.length > 1 ? `Top pick for ${top.name}` : 'One of your top picks');
+  const careful = people.find((p) => p.allergies.length > 0);
+  const strict = people.find((p) => p.diet === 'Jain' || p.diet === 'Veg');
+  const whose = (n: string) => (n === 'you' ? 'your' : `${n}'s`);
+  if (careful && people.length > 1) parts.push(`Safe for ${whose(careful.name)} ${careful.allergies[0]} allergy`);
+  else if (strict && people.length > 1 && d.diet === 'veg') parts.push(`Works for ${whose(strict.name)} ${strict.diet} diet`);
+  if (!parts.length) parts.push(people.length > 1 ? 'Good for the whole table' : 'Suits your passport');
+  return parts.slice(0, 2).join(' · ');
+}

@@ -56,7 +56,7 @@ function staffView(): StaffView {
     const people = t.people();
     if (!people.length) continue;
     const view = t.view(null);
-    v.tables.push({ code: t.code, people: people.map((p) => ({ name: p.name, diet: p.diet, allergies: p.allergies, heatMax: p.heatMax, persona: p.persona })), orders: t.allOrders(), harmony: view.menu.harmony });
+    v.tables.push({ code: t.code, people: people.map((p) => ({ name: p.name, diet: p.diet, allergies: p.allergies, heatMax: p.heatMax, persona: p.persona })), orders: t.allOrders(), harmony: view.menu.harmony, events: view.events });
     v.diners += people.length;
     for (const p of people) {
       v.personas[p.persona] = (v.personas[p.persona] ?? 0) + 1;

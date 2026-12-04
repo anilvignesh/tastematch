@@ -1,6 +1,6 @@
 import { canEat, tableMenu } from '../shared/match.ts';
 import { MENU, dish } from '../shared/menu.ts';
-import type { CartLine, MemberView, OrderView, TableView } from '../shared/protocol.ts';
+import type { CartLine, MemberView, OrderView, TableEvent, TableView } from '../shared/protocol.ts';
 import type { Allergen, DietChoice, Passport } from '../shared/types.ts';
 import { AXES } from '../shared/types.ts';
 
@@ -41,6 +41,8 @@ export class Table {
   private orders: OrderView[] = [];
   private ratings: Record<number, Record<string, 1 | 0 | -1>> = {};
   private seq = 0;
+  private events: TableEvent[] = [];
+  private eventSeq = 0;
   /** Bumped on every change, so the server can re-send views. */
   version = 0;
   private now: () => number;
@@ -50,6 +52,12 @@ export class Table {
     this.now = now;
     this.nextOrder = nextOrder;
   }
+
+  private log(kind: TableEvent['kind'], who: string, text: string) {
+    this.events.push({ id: ++this.eventSeq, kind, who, text, at: this.now() });
+    if (this.events.length > 20) this.events.shift();
+  }
+  private nameOf(id: string) { return this.members.find((m) => m.id === id)?.passport.name ?? 'Someone'; }
 
   has(id: string) { return this.members.some((m) => m.id === id); }
   size() { return this.members.length; }
@@ -67,6 +75,7 @@ export class Table {
     if (friendOf && !this.has(friendOf)) return null;
     const id = `m${++this.seq}`;
     this.members.push({ id, passport: { ...p, name: this.uniqueName(p.name) }, online: !friendOf, friendOf });
+    this.log('join', id, `${this.nameOf(id)} joined the table`);
     this.version++;
     return id;
   }
@@ -93,7 +102,11 @@ export class Table {
     if (!canEat(me.passport, dish(dishId))) return false;
     const q = Math.max(0, Math.min(20, Math.round(qty)));
     if (q === 0) this.cart.delete(dishId);
-    else { const line = this.cart.get(dishId) ?? { qty: 0, by: new Set<string>() }; line.qty = q; line.by.add(by); this.cart.set(dishId, line); }
+    else {
+      const line = this.cart.get(dishId) ?? { qty: 0, by: new Set<string>() };
+      if (q > line.qty) this.log('add', by, `${this.nameOf(by)} added ${dish(dishId).name}`);
+      line.qty = q; line.by.add(by); this.cart.set(dishId, line);
+    }
     this.version++;
     return true;
   }
@@ -104,6 +117,7 @@ export class Table {
     const lines = [...this.cart].map(([dishId, l]) => ({ dishId, qty: l.qty }));
     const order: OrderView = { number: this.nextOrder(), lines, total: lines.reduce((s, l) => s + dish(l.dishId).price * l.qty, 0), sentAt: this.now(), seen: false };
     this.orders.push(order);
+    this.log('send', by, `${this.nameOf(by)} sent order #${order.number} to the kitchen`);
     this.cart.clear();
     this.version++;
     return order;
@@ -111,7 +125,7 @@ export class Table {
 
   seen(number: number) {
     const o = this.orders.find((x) => x.number === number);
-    if (o && !o.seen) { o.seen = true; this.version++; }
+    if (o && !o.seen) { o.seen = true; this.log('seen', 'kitchen', `The kitchen is cooking order #${number}`); this.version++; }
   }
 
   /** "Did it match?" Only dishes this table ordered can be rated. */
@@ -139,7 +153,7 @@ export class Table {
       // Scores are keyed by member id, never by name.
       menu: tableMenu(this.passports(), MENU),
       cart, total: cart.reduce((s, l) => s + dish(l.dishId).price * l.qty, 0),
-      orders: this.orders, ratings: this.ratings,
+      orders: this.orders, ratings: this.ratings, events: this.events,
     };
   }
 }
