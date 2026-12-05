@@ -13,6 +13,7 @@ import { BaoBar } from '../ui/BaoBar.tsx';
 import { Dock, Screen } from '../ui/bits.tsx';
 import { AskBao } from './AskBao.tsx';
 import { GuestStart } from './GuestStart.tsx';
+import type { Passport } from '../../shared/types.ts';
 import { Lobby } from './Lobby.tsx';
 import { Menu } from './Menu.tsx';
 import { Order } from './Order.tsx';
@@ -36,6 +37,13 @@ export function TablePage({ code }: { code: string }) {
   const [asking, setAsking] = useState(false);
   const [building, setBuilding] = useState(false);
   const lastEvent = useRef<number | null>(null);
+  // A guest can pick a vibe before the table has loaded. Hold the join and send it once we are live.
+  const [pendingJoin, setPendingJoin] = useState<Passport | null>(null);
+  useEffect(() => {
+    if (!pendingJoin || !view || status !== 'live') return;
+    if (!view.members.some((m) => m.id === view.me) && view.members.length < 8) send({ t: 'join', passport: pendingJoin });
+    setPendingJoin(null);
+  }, [pendingJoin, view, status, send]);
 
   // Live moments: show what others at the table just did.
   useEffect(() => {
@@ -56,7 +64,7 @@ export function TablePage({ code }: { code: string }) {
 
   if (status === 'busy') return <Screen><p className="pt-20 text-center text-sub">Every table is full right now. Try again in a minute.</p></Screen>;
   if (building) return <PassportFlow onDone={() => setBuilding(false)} onCancel={() => setBuilding(false)} />;
-  if (!account?.passport) return account ? <PassportFlow onDone={() => {}} /> : <GuestStart code={code} onFull={() => setBuilding(true)} onPick={(p) => { if (view && view.members.length < 8) send({ t: 'join', passport: p }); }} />;
+  if (!account?.passport) return account ? <PassportFlow onDone={() => {}} /> : <GuestStart code={code} onFull={() => setBuilding(true)} onPick={setPendingJoin} />;
   if (!view) return <Screen><div className="flex flex-1 flex-col items-center justify-center gap-3"><Bao mood="thinking" size={110} /><p className="text-sub">Finding your table…</p></div></Screen>;
 
   const meMember = view.members.find((m) => m.id === view.me);
