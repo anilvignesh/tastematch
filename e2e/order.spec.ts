@@ -8,17 +8,29 @@ test.describe('Order, kitchen and ratings', () => {
     await expect(p.getByText('Nothing ordered yet')).toBeVisible();
   });
 
+  test('edge: a starter and a naan is not a meal for 3', async ({ phone }) => {
+    const p = await phone();
+    await joinAsGuest(p);
+    await addDemoFriends(p, 2);
+    await tab(p, 'Menu');
+    const full = p.locator('section[aria-labelledby="full-h"]');
+    await full.getByRole('button', { name: 'Add Paneer Tikka' }).click();
+    await full.getByRole('button', { name: 'Add Garlic Naan' }).click();
+    await tab(p, 'Order');
+    await expect(p.getByRole('group', { name: /Hunger meter/ })).toHaveAttribute('aria-label', 'Hunger meter: Not enough');
+  });
+
   test('the hunger meter moves from Not enough to Plenty', async ({ phone }) => {
     const p = await phone();
     await joinAsGuest(p);
     await addDemoFriends(p, 2); // 3 people
     await tab(p, 'Menu');
-    await p.locator('section[aria-labelledby="full-h"]').getByRole('button', { name: 'Add Paneer Tikka' }).click(); // serves 2
+    await p.locator('section[aria-labelledby="full-h"]').getByRole('button', { name: 'Add Dal Makhani' }).click(); // a curry fills 2
     await tab(p, 'Order');
     const meter = p.getByRole('group', { name: /Hunger meter/ });
     await expect(meter).toHaveAttribute('aria-label', 'Hunger meter: Not enough');
     await expect(meter).toContainText('Add about 1 more portion');
-    await p.getByRole('button', { name: 'One more Paneer Tikka' }).click(); // 4 portions for 3
+    await p.getByRole('button', { name: 'One more Dal Makhani' }).click(); // 4 portions for 3
     await expect(meter).toHaveAttribute('aria-label', 'Hunger meter: Plenty');
   });
 

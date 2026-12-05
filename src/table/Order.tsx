@@ -176,7 +176,7 @@ function HungerMeter({ lines, people }: { lines: { dishId: number; qty: number }
   const h = hunger(lines, people);
   const col = BAND_COLOUR[h.band];
   const hint = h.band === 'Not enough'
-    ? `Add about ${h.morePortions} more ${h.morePortions === 1 ? 'portion' : 'portions'}. A main serves 2, a bread 1.`
+    ? `Add about ${h.morePortions} more ${h.morePortions === 1 ? 'portion' : 'portions'}. A curry fills 2. Starters and naan are sides.`
     : h.band === 'About right' ? `Looks right for ${people}.` : `Plenty for ${people}. You could skip one.`;
   return (
     <div className="mt-4 flex items-center gap-3 rounded-[22px] bg-card p-3" role="group" aria-label={`Hunger meter: ${h.band}`}>
