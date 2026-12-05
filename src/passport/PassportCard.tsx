@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 import type { Passport } from '../../shared/types.ts';
 import { Emoji, personaEmoji } from '../ui/Emoji.tsx';
 import { Radar } from '../ui/Radar.tsx';
+import BlurText from '../ui/reactbits/BlurText.tsx';
 import { Bar } from '../ui/bits.tsx';
 
 const HEAT = ['No heat', 'Mild', 'Medium', 'Hot'];
@@ -13,7 +14,7 @@ export function PassportCard({ p, compact = false }: { p: Passport; compact?: bo
       <div className="relative bg-forest px-5 pb-5 pt-4 text-card">
         <div className="text-[11px] font-semibold uppercase tracking-[.16em] text-card/70">TasteMatch passport</div>
         <div className="mt-3 text-[15px] text-card/80">{p.name} · from {p.sources.length ? p.sources.join(', ') : 'a taste test'}</div>
-        <h2 className="pr-20 font-display text-[34px] leading-[1.05]">{p.persona}</h2>
+        <h2 className="pr-20 font-display text-[34px] leading-[1.05]"><BlurText key={p.persona} text={p.persona} animateBy="letters" trigger="load" stepDuration={0.25} /></h2>
         <Emoji name={personaEmoji(p.persona)} size={compact ? 64 : 84} className="absolute bottom-3 right-4 drop-shadow-lg" />
         <svg className="absolute -right-6 -top-6 opacity-15" width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="none" stroke="#FBF8F1" strokeWidth="2" strokeDasharray="4 6" /><circle cx="60" cy="60" r="38" fill="none" stroke="#FBF8F1" strokeWidth="2" /></svg>
       </div>

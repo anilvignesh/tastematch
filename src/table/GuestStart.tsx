@@ -8,6 +8,7 @@ import { buzz } from '../lib/feedback.ts';
 import { Bao } from '../ui/Bao.tsx';
 import { Emoji, type EmojiName } from '../ui/Emoji.tsx';
 import { Screen } from '../ui/bits.tsx';
+import BlurText from '../ui/reactbits/BlurText.tsx';
 
 /** Four ready-made tastes, so a judge scanning the QR is at the table in two taps. Sample data. */
 const PRESETS: { emoji: EmojiName; title: string; line: string; seed: string; diet: DietChoice; heat: number }[] = [
@@ -30,7 +31,7 @@ export function GuestStart({ code, onFull }: { code: string; onFull: () => void 
       <div className="flex flex-col items-center gap-2 pt-2 text-center">
         <Bao mood="happy" size={110} />
         <div className="eyebrow">Table {code} · {RESTAURANT.name}</div>
-        <h1 className="font-display text-[34px] leading-[1.05]">Join in two taps</h1>
+        <h1 className="font-display text-[34px] leading-[1.05]"><BlurText text="Join in two taps" animateBy="words" trigger="load" className="justify-center" /></h1>
         <p className="text-sub">Pick the taste closest to yours. Bao sorts the menu for the whole table.</p>
       </div>
       <label className="mt-5 block">

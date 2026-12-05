@@ -1,3 +1,4 @@
+import { useAutoAnimate } from '@formkit/auto-animate/react';
 import NumberFlow from '@number-flow/react';
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'motion/react';
@@ -6,6 +7,8 @@ import { dish } from '../../shared/menu.ts';
 import type { ClientMsg, TableView } from '../../shared/protocol.ts';
 import { REWARD_AT, earn, useAccount } from '../lib/account.ts';
 import { buzz } from '../lib/feedback.ts';
+import StarBorder from '../ui/reactbits/StarBorder.tsx';
+import { Cooking } from '../ui/Cooking.tsx';
 import { Bao } from '../ui/Bao.tsx';
 import { Emoji } from '../ui/Emoji.tsx';
 import { DishArt } from '../ui/DishArt.tsx';
@@ -18,6 +21,7 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
   const last = view.orders[view.orders.length - 1];
   const [justSent, setJustSent] = useState<number | null>(null);
   const prevCount = useRef(view.orders.length);
+  const [cartList] = useAutoAnimate();
   const braveIds = new Set(view.menu.people.find((p) => p.name === view.me)?.newForYou ? [view.menu.people.find((p) => p.name === view.me)!.newForYou!.dish.id] : []);
 
   useEffect(() => {
@@ -47,7 +51,7 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
       {view.cart.length > 0 && (
         <section aria-labelledby="cart-h">
           <h2 id="cart-h" className="mb-3 font-display text-[28px] leading-none">{view.orders.length ? 'Add to your order' : 'Your order'}</h2>
-          <ul className="divide-y divide-line rounded-[24px] border border-line bg-card px-3">
+          <ul ref={cartList} className="divide-y divide-line rounded-[24px] border border-line bg-card px-3">
             {view.cart.map((l) => {
               const d = dish(l.dishId);
               const mineToEdit = !!view.me;
@@ -98,7 +102,7 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
           <ul className="mt-2 space-y-2">
             {view.orders.map((o) => (
               <li key={o.number} className="flex items-center justify-between text-[15px]">
-                <span>Order #{o.number} · {o.lines.reduce((n, l) => n + l.qty, 0)} items</span>
+                <span className="flex items-center gap-2">{o.seen && <Cooking size={40} />}Order #{o.number} · {o.lines.reduce((n, l) => n + l.qty, 0)} items</span>
                 <span className={`rounded-full px-2.5 py-1 text-[13px] font-semibold ${o.seen ? 'bg-forest-soft text-forest' : 'bg-saffron-soft'}`}>{o.seen ? 'Kitchen is cooking' : 'Waiting for kitchen'}</span>
               </li>
             ))}
@@ -151,7 +155,7 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
       )}
 
 
-      {view.cart.length > 0 && <Dock><button type="button" className="btn btn-primary w-full" disabled={!view.me} onClick={() => { buzz('success'); send({ t: 'send' }); }}>Send to kitchen · {rupees(view.total)}</button></Dock>}
+      {view.cart.length > 0 && <Dock><StarBorder as="button" color="#E9A23B" backgroundColor="#1F4D3A" textColor="#FBF8F1" radius={18} thickness={2} className="btn w-full text-[17px] font-semibold" disabled={!view.me} onClick={() => { buzz('success'); send({ t: 'send' }); }}>Send to kitchen · {rupees(view.total)}</StarBorder></Dock>}
     </div>
   );
 }

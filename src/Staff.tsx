@@ -7,6 +7,7 @@ import { Bao } from './ui/Bao.tsx';
 import { Emoji, personaEmoji } from './ui/Emoji.tsx';
 import { PALETTE } from './ui/Radar.tsx';
 import { rupees } from './ui/bits.tsx';
+import { Cooking } from './ui/Cooking.tsx';
 
 const ago = (at: number) => { const s = Math.max(0, Math.round((Date.now() - at) / 1000)); return s < 60 ? `${s}s ago` : `${Math.round(s / 60)}m ago`; };
 
@@ -91,7 +92,7 @@ export function Staff() {
                       <div key={o.number} className="mt-3 rounded-2xl bg-paper p-3">
                         <div className="flex items-center justify-between">
                           <span className="font-semibold">Order #{o.number} · {rupees(o.total)} <span className="font-normal text-sub">· {ago(o.sentAt)}</span></span>
-                          {o.seen ? <span className="text-[13px] font-semibold text-forest">Cooking</span> : <button type="button" onClick={() => send({ t: 'seen', code: t.code, number: o.number })} className="btn btn-primary min-h-10 px-4 text-[14px]">Mark seen</button>}
+                          {o.seen ? <span className="flex items-center gap-1 text-[13px] font-semibold text-forest"><Cooking size={32} />Cooking</span> : <button type="button" onClick={() => send({ t: 'seen', code: t.code, number: o.number })} className="btn btn-primary min-h-10 px-4 text-[14px]">Mark seen</button>}
                         </div>
                         <ul className="mt-1 columns-2 text-[14px] text-sub">{o.lines.map((l) => <li key={l.dishId}>{l.qty} × {dish(l.dishId).name}</li>)}</ul>
                       </div>

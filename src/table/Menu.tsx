@@ -1,6 +1,8 @@
 import NumberFlow from '@number-flow/react';
+import { useAutoAnimate } from '@formkit/auto-animate/react';
+import useEmblaCarousel from 'embla-carousel-react';
 import { motion } from 'motion/react';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { canEat, match, reason, shareReason, type Pick } from '../../shared/match.ts';
 import { MENU } from '../../shared/menu.ts';
@@ -10,6 +12,8 @@ import { buzz } from '../lib/feedback.ts';
 import { DishArt } from '../ui/DishArt.tsx';
 import { Emoji } from '../ui/Emoji.tsx';
 import { SwipeRow } from '../ui/SwipeRow.tsx';
+import ClickSpark from '../ui/reactbits/ClickSpark.tsx';
+import ShinyText from '../ui/reactbits/ShinyText.tsx';
 import { MatchPill, rupees } from '../ui/bits.tsx';
 import { DishSheet } from './DishSheet.tsx';
 import { Avatar, colorOf } from './shared.tsx';
@@ -20,7 +24,9 @@ export function Menu({ view, me, send, onAskBao }: { view: TableView; me: Passpo
   const [open, setOpen] = useState<Dish | null>(null);
   const [surprise, setSurprise] = useState<Dish | null>(null);
   const [heroIdx, setHeroIdx] = useState(0);
-  const heroRef = useRef<HTMLDivElement>(null);
+  const [emblaRef, embla] = useEmblaCarousel({ align: 'start', containScroll: 'trimSnaps' });
+  useEffect(() => { if (!embla) return; const on = () => setHeroIdx(embla.selectedScrollSnap()); embla.on('select', on); return () => { embla.off('select', on); }; }, [embla]);
+  const [shareList] = useAutoAnimate();
   const cartQty = (id: number) => view.cart.find((l) => l.dishId === id)?.qty ?? 0;
   const setQty = (id: number, qty: number) => send({ t: 'cart', dishId: id, qty });
   const quickAdd = (d: Dish, by = 1) => {
@@ -37,6 +43,7 @@ export function Menu({ view, me, send, onAskBao }: { view: TableView; me: Passpo
   const shareMissing = view.menu.share.filter((s) => !cartQty(s.dish.id));
 
   return (
+    <ClickSpark sparkColor={['#E9A23B', '#C8432B', '#1F4D3A']} sparkCount={10} sparkRadius={22} duration={450}>
     <div className="flex flex-col gap-7">
       <button type="button" onClick={onAskBao} className="flex min-h-14 items-center gap-3 rounded-full border border-line bg-card px-5 text-left text-sub shadow-[0_8px_20px_-16px_rgba(27,26,23,.5)]">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C8432B" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
@@ -47,14 +54,14 @@ export function Menu({ view, me, send, onAskBao }: { view: TableView; me: Passpo
         <section aria-labelledby="hero-h" className="scroll-mt-24">
           <div className="mb-3 flex items-end justify-between">
             <div>
-              <div className="eyebrow">Bao's top {hero.length}</div>
+              <div className="eyebrow"><ShinyText text={`Bao's top ${hero.length}`} color="#C8432B" shineColor="#F6D58E" speed={3} /></div>
               <h2 id="hero-h" className="font-display text-[28px] leading-none">{view.members.length > 1 ? `For all ${view.members.length} of you` : 'For you'}</h2>
             </div>
-            <div className="flex gap-1.5 pb-1" aria-hidden="true">{hero.map((_, i) => <span key={i} className={`h-1.5 rounded-full transition-all ${i === heroIdx ? 'w-5 bg-forest' : 'w-1.5 bg-line'}`} />)}</div>
+            <div className="flex gap-0.5 pb-1">{hero.map((h, i) => <button key={i} type="button" aria-label={`Show pick ${i + 1}: ${h.dish.name}`} onClick={() => embla?.scrollTo(i)} className="grid h-8 w-6 place-items-center"><span className={`h-1.5 rounded-full transition-all ${i === heroIdx ? 'w-5 bg-forest' : 'w-1.5 bg-line'}`} /></button>)}</div>
           </div>
-          <div ref={heroRef} onScroll={(e) => { const el = e.currentTarget; setHeroIdx(Math.round(el.scrollLeft / (el.scrollWidth / hero.length))); }} className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 no-scrollbar">
+          <div ref={emblaRef} className="-mx-5 overflow-hidden px-5 pb-2"><div className="flex gap-3">
             {hero.map((s, i) => <HeroCard key={s.dish.id} rank={i + 1} pick={s} view={view} line={shareReason(s.dish, people, s.scores)} inCart={cartQty(s.dish.id)} onOpen={() => setOpen(s.dish)} onAdd={() => { buzz('success'); quickAdd(s.dish, s.qty); }} />)}
-          </div>
+          </div></div>
         </section>
       )}
 
@@ -64,7 +71,7 @@ export function Menu({ view, me, send, onAskBao }: { view: TableView; me: Passpo
             <h2 id="share-h" className="font-display text-[24px] leading-none">Also to share</h2>
             {shareMissing.length > 0 && <button type="button" className="min-h-11 text-[14px] font-semibold text-forest" onClick={() => { buzz('success'); shareMissing.forEach((s) => setQty(s.dish.id, s.qty)); toast.success(`Added ${shareMissing.length} dishes for the table`); }}>Add all {view.menu.share.length}</button>}
           </div>
-          <div className="space-y-2">
+          <div ref={shareList} className="space-y-2">
             {rest.map((s, i) => (
               <SwipeRow key={s.dish.id} hint={i === 0} onOpen={() => setOpen(s.dish)} onAdd={() => quickAdd(s.dish, s.qty)} addLabel={`Add ${s.qty} ${s.dish.name}`}>
                 <DishArt dish={s.dish} size={52} />
@@ -148,6 +155,7 @@ export function Menu({ view, me, send, onAskBao }: { view: TableView; me: Passpo
       </section>
       <DishSheet dish={open} me={me} inCart={open ? cartQty(open.id) : 0} onClose={() => setOpen(null)} onSet={(q) => { if (open) { setQty(open.id, q); buzz('success'); } }} />
     </div>
+    </ClickSpark>
   );
 }
 
@@ -157,7 +165,7 @@ function HeroCard({ rank, pick, view, line, inCart, onOpen, onAdd }: { rank: num
   const d = pick.dish;
   return (
     <motion.article initial={{ opacity: 0, y: 24, rotate: rank === 2 ? 1.5 : -1.5 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ delay: rank * 0.12, type: 'spring', stiffness: 120, damping: 16 }}
-      className="relative w-[84%] shrink-0 snap-center overflow-hidden rounded-[28px] border border-line bg-card">
+      className="relative min-w-0 flex-[0_0_84%] overflow-hidden rounded-[28px] border border-line bg-card">
       <button type="button" onClick={onOpen} className="block w-full text-left">
         <div className="relative flex h-[190px] items-center justify-center" style={{ background: `radial-gradient(120% 90% at 50% 20%, ${d.art.sauce}38, ${d.art.sauce}14 60%, #FBF8F1)` }}>
           <span className="absolute left-4 top-3 font-display text-[44px] leading-none text-ink/15">{rank}</span>

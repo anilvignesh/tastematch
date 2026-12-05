@@ -1,3 +1,4 @@
+import BlurText from './ui/reactbits/BlurText.tsx';
 import { useState } from 'react';
 import { RESTAURANT } from '../shared/menu.ts';
 import { logout, maskMobile, useAccount } from './lib/account.ts';
@@ -18,7 +19,7 @@ export function Home() {
           <Bao size={150} />
           <div>
             <div className="eyebrow">TasteMatch</div>
-            <h1 className="mt-2 font-display text-[46px] leading-[1.0]">Know what you'll love before you order.</h1>
+            <h1 className="mt-2 font-display text-[46px] leading-[1.0]"><BlurText text="Know what you'll love before you order." animateBy="words" trigger="load" stepDuration={0.3} /></h1>
             <p className="mt-4 text-[17px] leading-relaxed text-sub">Bao reads the food you already order and builds your food passport. Scan any table and the menu sorts itself, for you and your friends.</p>
           </div>
         </div>
