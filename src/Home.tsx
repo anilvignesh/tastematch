@@ -1,7 +1,7 @@
 import BlurText from './ui/reactbits/BlurText.tsx';
 import { useState } from 'react';
 import { RESTAURANT } from '../shared/menu.ts';
-import { logout, maskMobile, useAccount } from './lib/account.ts';
+import { GUEST, logout, maskMobile, useAccount } from './lib/account.ts';
 import { PassportCard } from './passport/PassportCard.tsx';
 import { PassportFlow } from './passport/PassportFlow.tsx';
 import { Bao, BaoSays } from './ui/Bao.tsx';
@@ -38,7 +38,7 @@ export function Home() {
       </div>
       <div className="flex flex-col gap-5">
         <BaoSays mood="happy">Your passport is ready. Scan a table QR and I'll sort the menu.</BaoSays>
-        <PassportCard p={account.passport!} />
+        <PassportCard p={account.passport!} guest={account.mobile === GUEST} />
         <div className="flex justify-between text-[14px]">
           <button type="button" className="min-h-11 font-semibold text-forest" onClick={() => setBuilding(true)}>Rebuild passport</button>
           <button type="button" className="min-h-11 font-semibold text-chilli" onClick={logout}>Delete my data</button>

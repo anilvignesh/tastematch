@@ -18,13 +18,14 @@ const PRESETS: { emoji: EmojiName; title: string; line: string; seed: string; di
   { emoji: 'shortcake', title: 'Sweet tooth', line: 'Desserts first, anything goes', seed: 'sweet-4', diet: 'Non-veg', heat: 1 },
 ];
 
-export function GuestStart({ code, onFull }: { code: string; onFull: () => void }) {
+export function GuestStart({ code, onFull, onPick }: { code: string; onFull: () => void; onPick: (p: Passport) => void }) {
   const [name, setName] = useState('');
   const pick = (i: number) => {
     const pr = PRESETS[i];
     const p: Passport = buildPassport({ name: name.trim() || 'Guest', orders: simulateOrders(pr.seed, ['Zomato', 'Swiggy']), diet: pr.diet, allergies: [], heatMax: pr.heat, sources: [] });
     buzz('success');
     loginGuest(p);
+    onPick(p);
   };
   return (
     <Screen>

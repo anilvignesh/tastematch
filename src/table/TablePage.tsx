@@ -56,7 +56,7 @@ export function TablePage({ code }: { code: string }) {
 
   if (status === 'busy') return <Screen><p className="pt-20 text-center text-sub">Every table is full right now. Try again in a minute.</p></Screen>;
   if (building) return <PassportFlow onDone={() => setBuilding(false)} onCancel={() => setBuilding(false)} />;
-  if (!account?.passport) return account ? <PassportFlow onDone={() => {}} /> : <GuestStart code={code} onFull={() => setBuilding(true)} />;
+  if (!account?.passport) return account ? <PassportFlow onDone={() => {}} /> : <GuestStart code={code} onFull={() => setBuilding(true)} onPick={(p) => { if (view && view.members.length < 8) send({ t: 'join', passport: p }); }} />;
   if (!view) return <Screen><div className="flex flex-1 flex-col items-center justify-center gap-3"><Bao mood="thinking" size={110} /><p className="text-sub">Finding your table…</p></div></Screen>;
 
   const meMember = view.members.find((m) => m.id === view.me);
@@ -71,11 +71,11 @@ export function TablePage({ code }: { code: string }) {
               {view.members.map((m) => m.name).join(', ')} {view.members.length === 1 ? 'is' : 'are'} already here
             </div>
           )}
-          <PassportCard p={account.passport} compact />
+          <PassportCard p={account.passport} compact guest={account.mobile === GUEST} />
           <p className="text-[13px] text-sub">🔒 Table sees name, taste and food rules only</p>
         </div>
         <Dock>
-          <button type="button" className="btn btn-primary w-full" disabled={view.members.length >= 8} onClick={() => { buzz('success'); send({ t: 'join', passport: account.passport! }); }}>{view.members.length >= 8 ? 'This table is full' : 'Join with my passport'}</button>
+          <button type="button" className="btn btn-primary w-full" disabled={view.members.length >= 8} onClick={() => { buzz('success'); send({ t: 'join', passport: account.passport! }); }}>{view.members.length >= 8 ? 'This table is full' : account.mobile === GUEST ? 'Join as a guest' : 'Join with my passport'}</button>
           <button type="button" className="mt-1 min-h-11 w-full text-[14px] font-semibold text-sub" onClick={() => setBuilding(true)}>{account.mobile === GUEST ? 'Build my real passport instead' : 'Rebuild my passport'}</button>
         </Dock>
       </Screen>
