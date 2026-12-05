@@ -75,6 +75,9 @@ export function simulateOrders(seed: string, sources: string[]): Order[] {
   }));
 }
 
+/** Average taste of the sample dishes, per axis. */
+const AVERAGE = Object.fromEntries(AXES.map((a, i) => [a, CATALOGUE.reduce((s, c) => s + c[3][i], 0) / CATALOGUE.length])) as Taste;
+
 export const PERSONAS: Record<keyof Taste, string> = {
   spicy: 'Fire Chaser', sweet: 'Sweet Tooth', umami: 'Umami Hunter', tangy: 'Tang Seeker', smoky: 'Smoke Lover', creamy: 'Creamy Comforter',
 };
@@ -99,7 +102,9 @@ export function buildPassport(input: { name: string; orders: Order[]; diet: Diet
   for (const o of orders) cuisineCount.set(o.cuisine, (cuisineCount.get(o.cuisine) ?? 0) + o.times);
   const ctotal = [...cuisineCount.values()].reduce((a, b) => a + b, 0) || 1;
   const cuisines = [...cuisineCount].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([name, n]) => ({ name, share: Math.round((n / ctotal) * 100) }));
-  const top = AXES.reduce((best, a) => (dna[a] > dna[best] ? a : best), AXES[0]);
+  // The profile names what stands out against the average dish, not what nearly every dish has (umami).
+  const lift = (a: keyof Taste) => raw[a] - AVERAGE[a];
+  const top = AXES.reduce((best, a) => (lift(a) > lift(best) ? a : best), AXES[0]);
   const explorer = Math.min(100, Math.round((cuisineCount.size / 12) * 70 + Math.min(1, orders.length / 30) * 30));
   return {
     name: input.name, diet: input.diet, allergies: input.allergies, heatMax: input.heatMax, dna,

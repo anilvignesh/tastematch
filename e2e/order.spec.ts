@@ -45,6 +45,7 @@ test.describe('Order, kitchen and ratings', () => {
     await expect(meter).toContainText('Add about 1 more portion');
     await p.getByRole('button', { name: 'One more Dal Makhani' }).click(); // 4 portions for 3
     await expect(meter).toHaveAttribute('aria-label', 'Hunger meter: Plenty');
+    await expect(meter).toContainText('No bread or rice yet');
   });
 
   test('sending warns when someone has not picked yet', async ({ phone }) => {

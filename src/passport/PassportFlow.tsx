@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
 import { CATALOGUE, buildPassport, simulateOrders, type Order } from '../../shared/imports.ts';
 import type { Allergen, DietChoice } from '../../shared/types.ts';
-import { DEMO_CODE, earn, login, savePassport, useAccount, validMobile } from '../lib/account.ts';
+import { DEMO_CODE, earn, getAccount, login, savePassport, useAccount, validMobile } from '../lib/account.ts';
 import { buzz } from '../lib/feedback.ts';
 import { Bao, BaoSays } from '../ui/Bao.tsx';
 import { Chip, Dock, Screen, TopBar } from '../ui/bits.tsx';
@@ -49,7 +49,7 @@ export function PassportFlow({ onDone, onCancel }: { onDone: () => void; onCance
       return;
     }
     setCheck('ok'); setCodeErr(''); buzz('success');
-    setTimeout(() => { login(mobile); setCheck('idle'); setStep('name'); }, 750);
+    setTimeout(() => { login(mobile); setCheck('idle'); if (getAccount()?.passport) onDone(); else setStep('name'); }, 750);
   };
   const nameNext = () => { if (name.trim()) setStep('sources'); };
   const onEnter = (fn: () => void) => (e: React.KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); fn(); } };

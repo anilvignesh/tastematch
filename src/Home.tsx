@@ -1,7 +1,7 @@
 import BlurText from './ui/reactbits/BlurText.tsx';
 import { useState } from 'react';
 import { RESTAURANT } from '../shared/menu.ts';
-import { GUEST, logout, maskMobile, useAccount } from './lib/account.ts';
+import { GUEST, deleteData, logout, maskMobile, useAccount } from './lib/account.ts';
 import { PassportCard } from './passport/PassportCard.tsx';
 import { PassportFlow } from './passport/PassportFlow.tsx';
 import { Bao, BaoSays } from './ui/Bao.tsx';
@@ -46,7 +46,7 @@ export function Home() {
           <button type="button" className="min-h-11 font-semibold text-chilli" onClick={() => setDeleting(true)}>Delete my data</button>
         </div>
       </div>
-      <DeleteSheet open={deleting} onClose={() => setDeleting(false)} onDelete={() => { setDeleting(false); logout(); }} />
+      <DeleteSheet open={deleting} onClose={() => setDeleting(false)} onDelete={() => { setDeleting(false); deleteData(); }} />
       <Dock><a href="/t/demo" className="btn btn-primary w-full">Open a table at {RESTAURANT.name}</a></Dock>
     </Screen>
   );

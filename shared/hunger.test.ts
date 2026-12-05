@@ -32,6 +32,16 @@ describe('hunger meter', () => {
     expect(hunger([line('Dal Makhani'), line('Butter Naan')], 1).needsCurry).toBe(false);
     expect(hunger([line('Chicken Dum Biryani')], 1).needsCurry).toBe(false);
   });
+  it('flags curries with no bread or rice to eat them with', () => {
+    expect(hunger([line('Palak Paneer'), line('Mutton Rogan Josh')], 1).needsSide).toBe(true);
+    expect(hunger([line('Dal Makhani')], 2).needsSide).toBe(true);
+    expect(hunger([line('Dal Makhani'), line('Butter Naan')], 1).needsSide).toBe(false);
+    expect(hunger([line('Dal Makhani'), line('Jeera Rice')], 1).needsSide).toBe(false);
+    expect(hunger([line('Dal Makhani'), line('Chicken Dum Biryani')], 2).needsSide).toBe(false);
+    expect(hunger([line('Chicken Dum Biryani')], 1).needsSide).toBe(false);
+    expect(hunger([line('Paneer Tikka')], 1).needsSide).toBe(false);
+    expect(hunger([], 1).needsSide).toBe(false);
+  });
   it('no people gives zero, not a crash', () => {
     expect(hunger([line('Dal Makhani')], 0)).toMatchObject({ ratio: 0, band: 'Not enough', morePortions: 0 });
   });

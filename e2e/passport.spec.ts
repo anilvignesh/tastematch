@@ -102,3 +102,36 @@ test.describe('Delete my data', () => {
     await expect(p.getByRole('button', { name: 'Build my passport' })).toBeVisible();
   });
 });
+
+test.describe('Log out', () => {
+  test('keeps the passport: logging back in with the same number brings it back', async ({ phone }) => {
+    const p = await phone();
+    await p.goto('/');
+    await p.getByRole('button', { name: 'Build my passport' }).click();
+    await buildPassport(p, { name: 'Anil' });
+    await p.getByRole('button', { name: 'Done' }).click();
+    await p.getByRole('button', { name: 'Log out' }).click();
+    await p.getByRole('button', { name: 'Build my passport' }).click();
+    await p.getByLabel('Mobile number').fill('9876543210');
+    await p.getByLabel('Mobile number').press('Enter');
+    await p.getByLabel('4-digit code').fill('2894');
+    await expect(p.getByText('TasteMatch passport')).toBeVisible();
+    await expect(p.getByRole('button', { name: 'Log out' })).toBeVisible();
+  });
+
+  test('a different number starts fresh, and Delete my data removes the saved passport', async ({ phone }) => {
+    const p = await phone();
+    await p.goto('/');
+    await p.getByRole('button', { name: 'Build my passport' }).click();
+    await buildPassport(p, { name: 'Anil' });
+    await p.getByRole('button', { name: 'Done' }).click();
+    await p.getByRole('button', { name: 'Delete my data' }).click();
+    await p.getByRole('dialog').getByLabel('Type DELETE to confirm').fill('DELETE');
+    await p.getByRole('dialog').getByRole('button', { name: 'Delete forever' }).click();
+    await p.getByRole('button', { name: 'Build my passport' }).click();
+    await p.getByLabel('Mobile number').fill('9876543210');
+    await p.getByLabel('Mobile number').press('Enter');
+    await p.getByLabel('4-digit code').fill('2894');
+    await expect(p.getByPlaceholder('Naomi')).toBeVisible();
+  });
+});
