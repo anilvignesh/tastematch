@@ -34,6 +34,7 @@ test.describe('Food passport', () => {
     await p.getByLabel('Mobile number').fill('9876543210');
     await p.getByLabel('Mobile number').press('Enter');
     await p.getByLabel('4-digit code').pressSequentially('2894');
+    await expect(p.getByRole('status').filter({ hasText: 'Verified' })).toBeVisible();
     await p.getByPlaceholder('Naomi').fill('Anil');
     await p.getByPlaceholder('Naomi').press('Enter');
     await expect(p.getByRole('button', { name: /No order history/ })).toBeVisible();
@@ -73,5 +74,31 @@ test.describe('Food passport', () => {
     await expect(p.getByRole('button', { name: 'Shellfish', exact: true })).toHaveCount(0);
     await expect(p.getByRole('button', { name: 'Egg', exact: true })).toHaveCount(0);
     await expect(p.getByRole('button', { name: 'Eggetarian' })).toBeVisible();
+  });
+});
+
+test.describe('Delete my data', () => {
+  test('needs a warning and typing DELETE before anything is removed', async ({ phone }) => {
+    const p = await phone();
+    await p.goto('/');
+    await p.getByRole('button', { name: 'Build my passport' }).click();
+    await buildPassport(p, { name: 'Anil' });
+    await p.getByRole('button', { name: 'Done' }).click();
+    await p.getByRole('button', { name: 'Delete my data' }).click();
+    const sheet = p.getByRole('dialog');
+    await expect(sheet).toContainText('cannot be undone');
+    const confirm = sheet.getByRole('button', { name: 'Delete forever' });
+    await expect(confirm).toBeDisabled();
+    await sheet.getByLabel('Type DELETE to confirm').fill('delete');
+    await expect(confirm).toBeDisabled();
+    await sheet.getByRole('button', { name: 'Keep my data' }).click();
+    await expect(sheet).toBeHidden();
+    await expect(p.getByText('TasteMatch passport')).toBeVisible();
+    await p.getByRole('button', { name: 'Delete my data' }).click();
+    await p.getByRole('dialog').getByLabel('Type DELETE to confirm').fill('DELETE');
+    await p.getByRole('dialog').getByRole('button', { name: 'Delete forever' }).click();
+    await expect(p.getByRole('button', { name: 'Build my passport' })).toBeVisible();
+    await p.reload();
+    await expect(p.getByRole('button', { name: 'Build my passport' })).toBeVisible();
   });
 });

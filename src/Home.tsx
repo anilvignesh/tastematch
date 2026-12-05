@@ -6,10 +6,12 @@ import { PassportCard } from './passport/PassportCard.tsx';
 import { PassportFlow } from './passport/PassportFlow.tsx';
 import { Bao, BaoSays } from './ui/Bao.tsx';
 import { Dock, Screen } from './ui/bits.tsx';
+import { DeleteSheet } from './ui/DeleteSheet.tsx';
 
 export function Home() {
   const account = useAccount();
   const [building, setBuilding] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   if (building || (account && !account.passport)) return <PassportFlow onDone={() => setBuilding(false)} onCancel={() => { setBuilding(false); if (account && !account.passport) logout(); }} />;
 
   if (!account) {
@@ -41,9 +43,10 @@ export function Home() {
         <PassportCard p={account.passport!} guest={account.mobile === GUEST} />
         <div className="flex justify-between text-[14px]">
           <button type="button" className="min-h-11 font-semibold text-forest" onClick={() => setBuilding(true)}>Rebuild passport</button>
-          <button type="button" className="min-h-11 font-semibold text-chilli" onClick={logout}>Delete my data</button>
+          <button type="button" className="min-h-11 font-semibold text-chilli" onClick={() => setDeleting(true)}>Delete my data</button>
         </div>
       </div>
+      <DeleteSheet open={deleting} onClose={() => setDeleting(false)} onDelete={() => { setDeleting(false); logout(); }} />
       <Dock><a href="/t/demo" className="btn btn-primary w-full">Open a table at {RESTAURANT.name}</a></Dock>
     </Screen>
   );

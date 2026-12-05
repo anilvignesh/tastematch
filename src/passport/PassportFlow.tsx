@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CATALOGUE, buildPassport, simulateOrders, type Order } from '../../shared/imports.ts';
 import type { Allergen, DietChoice } from '../../shared/types.ts';
 import { DEMO_CODE, earn, login, savePassport, useAccount, validMobile } from '../lib/account.ts';
+import { buzz } from '../lib/feedback.ts';
 import { Bao, BaoSays } from '../ui/Bao.tsx';
 import { Chip, Dock, Screen, TopBar } from '../ui/bits.tsx';
 import { PassportCard } from './PassportCard.tsx';
@@ -39,10 +40,16 @@ export function PassportFlow({ onDone, onCancel }: { onDone: () => void; onCance
   const goBack = () => { const b = back[step]; if (b === 'cancel') onCancel?.(); else if (b) setStep(b); };
 
   const sendCode = () => { if (validMobile(mobile)) setStep('code'); };
+  const [check, setCheck] = useState<'idle' | 'ok' | 'bad'>('idle');
   const verify = (c: string) => {
-    if (c.length !== 4) return;
-    if (c !== DEMO_CODE) { setCodeErr("That code didn't match. Try again."); setCode(''); return; }
-    login(mobile); setStep('name');
+    if (c.length !== 4 || check !== 'idle') return;
+    if (c !== DEMO_CODE) {
+      setCheck('bad'); setCodeErr("That code didn't match. Try again.");
+      setTimeout(() => { setCode(''); setCheck('idle'); }, 650);
+      return;
+    }
+    setCheck('ok'); setCodeErr(''); buzz('success');
+    setTimeout(() => { login(mobile); setCheck('idle'); setStep('name'); }, 750);
   };
   const nameNext = () => { if (name.trim()) setStep('sources'); };
   const onEnter = (fn: () => void) => (e: React.KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); fn(); } };
@@ -76,10 +83,10 @@ export function PassportFlow({ onDone, onCancel }: { onDone: () => void; onCance
           <motion.section key="code" {...pageAnim} className="flex flex-1 flex-col gap-6">
             <h1 className="font-display text-[28px] leading-[1.05]">Enter the code</h1>
             <p className="-mt-3 text-sub">Sent to +91 {mobile}. For this demo the code is <b className="text-ink">{DEMO_CODE}</b>.</p>
-            <input autoFocus inputMode="numeric" enterKeyHint="go" onKeyDown={onEnter(() => verify(code))} autoComplete="one-time-code" maxLength={4} value={code} onChange={(e) => { const c = e.target.value.replace(/\D/g, '').slice(0, 4); setCode(c); if (c.length === 4) verify(c); else if (c) setCodeErr(''); }} aria-label="4-digit code" aria-invalid={!!codeErr} aria-describedby="code-err"
-              className="h-16 rounded-2xl border border-transparent bg-card text-center text-[26px] tracking-[.6em] outline-none focus:border-forest" />
-            <p id="code-err" role="alert" className="-mt-3 min-h-5 text-[14px] text-chilli">{codeErr}</p>
-            <Dock><button type="button" className="btn btn-primary w-full" disabled={code.length !== 4} onClick={() => verify(code)}>Verify</button></Dock>
+            <CodeBoxes code={code} check={check} onEnter={onEnter(() => verify(code))} onChange={(c) => { setCode(c); if (c.length === 4) verify(c); else if (c) setCodeErr(''); }} invalid={!!codeErr} />
+            <p id="code-err" role="alert" className="-mt-3 min-h-5 text-[14px] font-bold text-[#d93a2b]">{codeErr}</p>
+            {check === 'ok' && <p role="status" className="sr-only">Verified</p>}
+            <Dock><button type="button" className="btn btn-primary w-full" disabled={code.length !== 4 || check !== 'idle'} onClick={() => verify(code)}>{check === 'ok' ? 'Verified ✓' : 'Verify'}</button></Dock>
           </motion.section>
         )}
         {step === 'name' && (
@@ -210,5 +217,41 @@ function Reveal({ onDone }: { onDone: () => void }) {
       <PassportCard p={p} />
       <Dock><button type="button" className="btn btn-primary w-full" onClick={onDone}>Done</button></Dock>
     </motion.section>
+  );
+}
+
+const GREEN = '#2f9e5b';
+const RED = '#d93a2b';
+
+/** Four code boxes over one real input. Green and a short pause when right; red and a shake when wrong. */
+function CodeBoxes({ code, check, invalid, onChange, onEnter }: { code: string; check: 'idle' | 'ok' | 'bad'; invalid: boolean; onChange: (c: string) => void; onEnter: (e: React.KeyboardEvent) => void }) {
+  const still = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return (
+    <motion.div className="relative" animate={check === 'bad' && !still ? { x: [0, -10, 10, -8, 8, -4, 0] } : { x: 0 }} transition={{ duration: 0.45 }}>
+      <input autoFocus inputMode="numeric" enterKeyHint="go" autoComplete="one-time-code" maxLength={4} value={code} readOnly={check !== 'idle'}
+        onKeyDown={onEnter} onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 4))}
+        aria-label="4-digit code" aria-invalid={invalid} aria-describedby="code-err"
+        className="peer absolute inset-0 z-10 h-full w-full cursor-text opacity-0" />
+      <div aria-hidden="true" className="grid grid-cols-4 gap-2.5">
+        {[0, 1, 2, 3].map((i) => {
+          const d = code[i] ?? '';
+          const active = check === 'idle' && i === Math.min(code.length, 3);
+          const tone = check === 'ok' ? { borderColor: GREEN, background: `${GREEN}1f`, color: GREEN } : check === 'bad' ? { borderColor: RED, background: `${RED}14`, color: RED } : undefined;
+          return (
+            <motion.div key={i} style={tone}
+              animate={check === 'ok' && !still ? { scale: [1, 1.08, 1] } : { scale: 1 }} transition={{ delay: i * 0.06, duration: 0.3 }}
+              className={`grid h-16 place-items-center rounded-2xl border-2 bg-card text-[28px] font-bold transition-colors duration-200 ${tone ? '' : active ? 'border-forest peer-focus:border-forest' : 'border-transparent'}`}>
+              {check === 'ok' && i === 3 ? <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }}>{d}</motion.span> : d}
+            </motion.div>
+          );
+        })}
+      </div>
+      {check === 'ok' && (
+        <motion.div initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} className="mt-3 flex items-center justify-center gap-1.5 text-[14px] font-bold" style={{ color: GREEN }} aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><motion.path d="M5 12.5l4.5 4.5L19 7.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.35 }} /></svg>
+          Verified
+        </motion.div>
+      )}
+    </motion.div>
   );
 }
