@@ -4,6 +4,7 @@ import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { dish } from '../../shared/menu.ts';
+import { hunger, type HungerBand } from '../../shared/hunger.ts';
 import type { ClientMsg, TableView } from '../../shared/protocol.ts';
 import { REWARD_AT, earn, useAccount } from '../lib/account.ts';
 import { buzz } from '../lib/feedback.ts';
@@ -71,6 +72,7 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
           </ul>
           <div className="mt-3 flex justify-between px-1 text-[17px]"><span className="font-semibold">Total</span><span className="font-semibold tabular-nums">{rupees(view.total)}</span></div>
           <p className="px-1 text-[12px] text-sub">👀 Live for the whole table · taxes extra</p>
+          <HungerMeter lines={[...view.orders.flatMap((o) => o.lines), ...view.cart]} people={view.members.length} />
         </section>
       )}
 
@@ -154,6 +156,32 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
 
 
       {view.cart.length > 0 && <Dock><StarBorder as="button" color="#FFF6EA" backgroundColor="#FFB020" textColor="#120E0C" radius={20} thickness={2} className="btn w-full font-display text-[19px] shadow-[0_6px_0_#B97700]" disabled={!view.me} onClick={() => { buzz('success'); send({ t: 'send' }); }}>Send to kitchen · {rupees(view.total)}</StarBorder></Dock>}
+    </div>
+  );
+}
+
+const BAND_COLOUR: Record<HungerBand, string> = { 'Not enough': '#FF4D3D', 'About right': '#FFB020', Plenty: '#3DDC97' };
+
+/** How full the table will be, counting what was already sent plus the cart. */
+function HungerMeter({ lines, people }: { lines: { dishId: number; qty: number }[]; people: number }) {
+  const h = hunger(lines, people);
+  const col = BAND_COLOUR[h.band];
+  const hint = h.band === 'Not enough'
+    ? `Add about ${h.morePortions} more ${h.morePortions === 1 ? 'portion' : 'portions'}. A main serves 2, a bread 1.`
+    : h.band === 'About right' ? `Looks right for ${people}.` : `Plenty for ${people}. You could skip one.`;
+  return (
+    <div className="mt-4 flex items-center gap-3 rounded-[22px] bg-card p-3" role="group" aria-label={`Hunger meter: ${h.band}`}>
+      <Bao mood={h.band === 'Not enough' ? 'hungry' : 'happy'} tummy={Math.min(1, h.ratio / 1.3)} size={64} label="Bao's tummy" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="font-display text-[19px] leading-none" style={{ color: col }}>{h.band}</span>
+          <span className="text-[13px] text-sub">{people} {people === 1 ? 'person' : 'people'}</span>
+        </div>
+        <div className="h-3 overflow-hidden rounded-full bg-line">
+          <motion.div className="h-full rounded-full" initial={false} animate={{ width: `${Math.min(100, (h.ratio / 1.6) * 100)}%`, backgroundColor: col }} transition={{ type: 'spring', stiffness: 120, damping: 16 }} />
+        </div>
+        <p className="text-[13px] leading-snug text-sub">{hint}</p>
+      </div>
     </div>
   );
 }
