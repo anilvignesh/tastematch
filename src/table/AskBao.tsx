@@ -90,7 +90,7 @@ function TurnView({ member, turnNo, total, sample, onCaptured, onClose }: { memb
         <span className="text-[13px] font-semibold text-sub">{total > 1 ? `${member.name}'s turn · ${turnNo} of ${total}` : 'Ask Bao'}</span>
         <button type="button" onClick={() => { l.cancel(); onClose(); }} className="min-h-11 px-2 text-[15px] font-semibold text-sub">Cancel</button>
       </div>
-      <div className="relative overflow-hidden rounded-[32px] bg-forest px-5 pb-6 pt-5 text-card">
+      <div className="relative overflow-hidden rounded-[32px] bg-forest px-5 pb-6 pt-5 text-on">
         <div className="flex justify-center"><Bao mood={mood} size={130} /></div>
         <div className="mt-2 min-h-[84px] text-center" aria-live="polite">
           {l.state === 'idle' && phase === 'ready' && !typing && <p className="font-display text-[24px] leading-snug">What are you craving{total > 1 ? `, ${member.name}` : ''}?</p>}
@@ -98,7 +98,7 @@ function TurnView({ member, turnNo, total, sample, onCaptured, onClose }: { memb
           {phase === 'understanding' && <p className="font-display text-[22px] leading-snug">Picking out the food words…</p>}
           {phase === 'captured' && (
             <>
-              <p className="text-[15px] text-card/80">"{l.text}"</p>
+              <p className="text-[15px] text-on/80">"{l.text}"</p>
               <div className="mt-3 flex flex-wrap justify-center gap-2">
                 {isEmptyWish(wish) ? <span className="text-[15px]">I didn't catch any food words. Try "creamy, not spicy".</span> : wish.chips.map((c) => <motion.span key={c} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="rounded-full bg-saffron px-3 py-1 text-[14px] font-semibold text-ink">{c}</motion.span>)}
               </div>
@@ -109,15 +109,15 @@ function TurnView({ member, turnNo, total, sample, onCaptured, onClose }: { memb
         {l.state === 'listening' && (
           <div className="mt-2 flex items-center justify-center gap-1" aria-hidden="true">
             {Array.from({ length: 12 }, (_, i) => <motion.span key={i} className="w-1 rounded-full bg-saffron" animate={{ height: [6, 10 + ((i * 7) % 22), 6] }} transition={{ duration: 0.7, repeat: Infinity, delay: i * 0.05 }} />)}
-            <span className="ml-3 text-[13px] tabular-nums text-card/70">0:{String(l.seconds).padStart(2, '0')}</span>
+            <span className="ml-3 text-[13px] tabular-nums text-on/70">0:{String(l.seconds).padStart(2, '0')}</span>
           </div>
         )}
-        {l.simulated && <p className="mt-2 text-center text-[13px] font-semibold text-paper/80">Mic unavailable here, so Bao is playing a sample request.</p>}
+        {l.simulated && <p className="mt-2 text-center text-[13px] font-semibold text-on/80">Mic unavailable here, so Bao is playing a sample request.</p>}
       </div>
 
       {typing && phase === 'ready' && (
         <form onSubmit={(e) => { e.preventDefault(); if (draft.trim()) l.setTyped(draft.trim()); }} className="flex gap-2">
-          <input autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={120} placeholder="e.g. light veg under 300" aria-label="Type what you want" className="h-14 flex-1 rounded-2xl border border-line bg-card px-4 text-[16px] outline-none focus:border-forest" />
+          <input autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={120} placeholder="e.g. light veg under 300" aria-label="Type what you want" className="h-14 flex-1 rounded-2xl border border-transparent bg-card px-4 text-[16px] outline-none focus:border-forest" />
           <button type="submit" className="btn btn-primary" disabled={!draft.trim()}>Go</button>
         </form>
       )}
@@ -132,7 +132,7 @@ function TurnView({ member, turnNo, total, sample, onCaptured, onClose }: { memb
             <motion.div key="lis" className="grid grid-cols-2 gap-2"><button type="button" className="btn btn-ghost" onClick={l.cancel}>Cancel</button><button type="button" className="btn btn-primary" onClick={l.stop}>Done</button></motion.div>
           ) : (
             <motion.div key="rdy" className="flex flex-col items-center gap-1">
-              <button type="button" aria-label="Tap to speak" onClick={() => { setTyping(false); l.start(sample); }} className="grid h-20 w-20 place-items-center rounded-full bg-chilli text-card shadow-[0_12px_30px_-10px_rgba(200,67,43,.8)] active:scale-95">
+              <button type="button" aria-label="Tap to speak" onClick={() => { setTyping(false); l.start(sample); }} className="grid h-20 w-20 place-items-center rounded-full bg-chilli text-on active:scale-95">
                 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg>
               </button>
               {!typing && <button type="button" className="min-h-11 text-[15px] font-semibold text-forest underline underline-offset-4" onClick={() => setTyping(true)}>Type instead</button>}
@@ -158,7 +158,7 @@ function Reveal({ view, turns, send, onClose }: { view: TableView; turns: Turn[]
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-3"><Bao mood="happy" size={72} /><h1 className="font-display text-[26px] leading-tight">{turns.length > 1 ? 'Everyone gets a match' : 'Your pick'}</h1></div>
       {turns.map((t, i) => (
-        <motion.div key={t.member.id} initial={{ opacity: 0, y: 20, rotate: -1 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ delay: i * 0.25 }} className="rounded-[24px] border border-line bg-card p-4">
+        <motion.div key={t.member.id} initial={{ opacity: 0, y: 20, rotate: -1 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ delay: i * 0.25 }} className="rounded-[24px] border border-transparent bg-card p-4">
           <div className="flex items-center gap-2"><Avatar name={t.member.name} color={colorOf(view.members, t.member.id)} size={28} /><span className="font-semibold">{t.member.name}</span><span className="truncate text-[13px] italic text-sub">"{t.text}"</span></div>
           {t.pick ? (
             <div className="mt-3 flex items-center gap-3">

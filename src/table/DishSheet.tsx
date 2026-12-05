@@ -12,7 +12,7 @@ export function DishSheet({ dish, me, inCart, onClose, onSet }: { dish: Dish | n
   return (
     <Drawer.Root open={!!dish} onOpenChange={(o) => !o && onClose()}>
       <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-40 bg-ink/40" />
+        <Drawer.Overlay className="fixed inset-0 z-40 bg-black/50" />
         <Drawer.Content className="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[92dvh] w-full max-w-[460px] flex-col rounded-t-[28px] bg-paper outline-none">
           <Drawer.Handle className="mt-3" />
           {dish && <Body key={dish.id} dish={dish} me={me} inCart={inCart} onSet={(q) => { onSet(q); onClose(); }} />}
@@ -30,9 +30,9 @@ function Body({ dish, me, inCart, onSet }: { dish: Dish; me: Passport; inCart: n
     <>
       <div className="overflow-y-auto px-5 pb-4">
         <div className="relative -mx-5 mb-1 h-[280px]">
-          <DishHero dish={dish} className="absolute inset-0" />
+          <DishHero dish={dish} className="absolute inset-0" shade />
           <div className="absolute inset-x-5 bottom-3">
-            <Drawer.Title className="font-display text-[28px] leading-[1.02]">{dish.name}</Drawer.Title>
+            <Drawer.Title className="text-[28px] font-bold leading-[31px] tracking-[-1px] text-white">{dish.name}</Drawer.Title>
           </div>
           <span className="absolute right-4 top-4"><MatchPill score={score} /></span>
         </div>
@@ -48,7 +48,7 @@ function Body({ dish, me, inCart, onSet }: { dish: Dish; me: Passport; inCart: n
 
         <div className="mt-4 grid grid-cols-2 gap-3">
           <section className="rounded-[22px] bg-card p-3" aria-label="Taste: you versus this dish">
-            <Radar layers={[{ taste: me.dna, name: 'You', color: '#FFB020' }, { taste: dish.taste, name: dish.name, color: '#FF4D3D' }]} size={150} />
+            <Radar layers={[{ taste: me.dna, name: 'You', color: 'var(--ink)' }, { taste: dish.taste, name: dish.name, color: 'var(--accent)' }]} size={150} />
             <div className="flex justify-center gap-3 text-[12px] font-semibold"><span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-forest" />You</span><span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-chilli" />Dish</span></div>
           </section>
           <section className="flex flex-col justify-between rounded-[22px] bg-card p-3" aria-label="Diner ratings, sample data">
@@ -64,7 +64,7 @@ function Body({ dish, me, inCart, onSet }: { dish: Dish; me: Passport; inCart: n
       <div className="border-t border-line bg-paper px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
         {ok ? (
           <div className="flex items-center gap-3">
-            <div className="flex items-center rounded-full border border-line bg-card">
+            <div className="flex items-center rounded-full border border-transparent bg-card">
               <button type="button" aria-label="One less" onClick={() => setQty(Math.max(inCart ? 0 : 1, qty - 1))} className="h-12 w-12 text-[22px]">−</button>
               <span className="w-6 text-center font-semibold tabular-nums" aria-live="polite">{qty}</span>
               <button type="button" aria-label="One more" onClick={() => setQty(Math.min(20, qty + 1))} className="h-12 w-12 text-[22px]">+</button>

@@ -20,7 +20,7 @@ export const passportOf = (m: MemberView): Passport => ({
 
 export function Avatar({ name, color, size = 40, dim = false }: { name: string; color: string; size?: number; dim?: boolean }) {
   return (
-    <span aria-hidden="true" className="grid shrink-0 place-items-center rounded-full font-display font-semibold text-card" style={{ width: size, height: size, background: color, fontSize: size * 0.44, opacity: dim ? 0.5 : 1 }}>
+    <span aria-hidden="true" className="grid shrink-0 place-items-center rounded-full font-display font-semibold text-on" style={{ width: size, height: size, background: color, fontSize: size * 0.44, opacity: dim ? 0.5 : 1 }}>
       {name.slice(0, 1).toUpperCase()}
     </span>
   );

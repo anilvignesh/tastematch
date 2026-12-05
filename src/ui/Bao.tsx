@@ -84,7 +84,7 @@ export function BaoSays({ children, mood, tummy, size = 64 }: { children: React.
   return (
     <div className="flex items-end gap-3">
       <div className="shrink-0"><Bao mood={mood} tummy={tummy} size={size} /></div>
-      <motion.div key={String(children)} initial={{ opacity: 0, y: 6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} className="relative mb-2 rounded-2xl rounded-bl-sm bg-card px-4 py-3 text-[15px] leading-snug shadow-[0_1px_0_#E3DACA,0_8px_24px_-12px_rgba(27,26,23,.25)]" aria-live="polite">
+      <motion.div key={String(children)} initial={{ opacity: 0, y: 6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} className="relative mb-2 rounded-2xl rounded-bl-sm bg-card px-4 py-3 text-[15px] leading-snug" aria-live="polite">
         {children}
       </motion.div>
     </div>

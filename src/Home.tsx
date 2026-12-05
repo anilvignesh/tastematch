@@ -14,7 +14,7 @@ export function Home() {
 
   if (!account) {
     return (
-      <Screen className="grain">
+      <Screen>
         <div className="flex flex-1 flex-col justify-center gap-6">
           <Bao size={150} />
           <div>

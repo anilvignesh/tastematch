@@ -5,17 +5,17 @@ import type { Dish } from '../../shared/types.ts';
 /** Photo if we have one, drawn art if not. */
 export function DishArt({ dish, size = 120, className = '' }: { dish: Dish; size?: number; className?: string }) {
   const photo = PHOTOS[dish.name];
-  if (photo) return <img src={photo} alt="" aria-hidden="true" width={size} height={size} loading="lazy" draggable={false} className={`shrink-0 object-cover ${size <= 64 ? 'rounded-2xl' : 'rounded-[28px]'} ${className}`} style={{ width: size, height: size }} />;
+  if (photo) return <img src={photo} alt="" aria-hidden="true" width={size} height={size} loading="lazy" draggable={false} className={`shrink-0 object-cover ${size <= 64 ? 'rounded-[14px]' : 'rounded-[20px]'} ${className}`} style={{ width: size, height: size }} />;
   return <DrawnDish dish={dish} size={size} className={className} />;
 }
 
 /** Full-bleed dish picture for big cards and the dish sheet. */
-export function DishHero({ dish, className = '' }: { dish: Dish; className?: string }) {
+export function DishHero({ dish, className = '', shade = false }: { dish: Dish; className?: string; shade?: boolean }) {
   const photo = PHOTOS[dish.name];
   return (
-    <div className={`overflow-hidden ${/\babsolute\b/.test(className) ? '' : 'relative'} ${className}`} style={{ background: `radial-gradient(120% 90% at 50% 30%, ${dish.art.sauce}55, #1F1814 70%)` }}>
+    <div className={`overflow-hidden ${/\babsolute\b/.test(className) ? '' : 'relative'} ${className}`} style={{ background: 'var(--line)' }}>
       {photo ? <img src={photo} alt="" aria-hidden="true" draggable={false} className="absolute inset-0 h-full w-full object-cover" /> : <div className="absolute inset-0 grid place-items-center"><DrawnDish dish={dish} size={180} /></div>}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#120E0C] via-[#120E0C]/30 to-transparent" />
+      {shade && <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />}
     </div>
   );
 }

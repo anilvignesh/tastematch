@@ -3,7 +3,7 @@ import type { Taste } from '../../shared/types.ts';
 import { AXES } from '../../shared/types.ts';
 
 const LABELS: Record<keyof Taste, string> = { spicy: 'Spicy', sweet: 'Sweet', umami: 'Savoury', tangy: 'Tangy', smoky: 'Smoky', creamy: 'Creamy' };
-export const PALETTE = ['#FFB020', '#FF4D3D', '#3DDC97', '#9B8CFF', '#4FC3F7', '#FF8FB1', '#C9B8FF', '#FFD27A'];
+export const PALETTE = ['#ff7439', '#8b877c', '#c96b43', '#e0789f', '#6d6a62', '#b5562c', '#a39d90', '#f2955f'];
 
 function points(t: Taste, r: number, c: number) {
   return AXES.map((a, i) => {
@@ -21,11 +21,11 @@ export function Radar({ layers, size = 240, labels = true, ariaLabel }: { layers
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={desc}>
       {[0.33, 0.66, 1].map((k) => (
-        <polygon key={k} points={AXES.map((_, i) => { const ang = (Math.PI * 2 * i) / AXES.length - Math.PI / 2; return `${c + Math.cos(ang) * r * k},${c + Math.sin(ang) * r * k}`; }).join(' ')} fill="none" stroke="#3A2E25" strokeWidth="1" />
+        <polygon key={k} points={AXES.map((_, i) => { const ang = (Math.PI * 2 * i) / AXES.length - Math.PI / 2; return `${c + Math.cos(ang) * r * k},${c + Math.sin(ang) * r * k}`; }).join(' ')} fill="none" stroke="var(--line)" strokeWidth="1" />
       ))}
       {AXES.map((a, i) => {
         const ang = (Math.PI * 2 * i) / AXES.length - Math.PI / 2;
-        return <line key={a} x1={c} y1={c} x2={c + Math.cos(ang) * r} y2={c + Math.sin(ang) * r} stroke="#3A2E25" />;
+        return <line key={a} x1={c} y1={c} x2={c + Math.cos(ang) * r} y2={c + Math.sin(ang) * r} stroke="var(--line)" />;
       })}
       {layers.map((l, i) => {
         const col = l.color ?? PALETTE[i % PALETTE.length];
@@ -37,7 +37,7 @@ export function Radar({ layers, size = 240, labels = true, ariaLabel }: { layers
       {labels && AXES.map((a, i) => {
         const ang = (Math.PI * 2 * i) / AXES.length - Math.PI / 2;
         const x = c + Math.cos(ang) * (r + 18), y = c + Math.sin(ang) * (r + 18);
-        return <text key={a} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fontSize="12" fontWeight="600" fill="#BFAF9A">{LABELS[a]}</text>;
+        return <text key={a} x={x} y={y} textAnchor="middle" dominantBaseline="middle" fontSize="12" fontWeight="700" fill="var(--sub)">{LABELS[a]}</text>;
       })}
     </svg>
   );

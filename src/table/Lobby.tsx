@@ -28,7 +28,7 @@ export function Lobby({ view, send, onMenu }: { view: TableView; send: (m: Clien
       const fresh = view.members.find((m) => !seen.current!.has(m.id) && m.id !== view.me);
       if (fresh) {
         setArrival({ id: fresh.id, name: fresh.name });
-        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) confetti({ particleCount: 40, spread: 50, startVelocity: 25, origin: { y: 0.55 }, colors: [colorOf(view.members, fresh.id), '#E9A23B'] });
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) confetti({ particleCount: 40, spread: 50, startVelocity: 25, origin: { y: 0.55 }, colors: [colorOf(view.members, fresh.id), '#ff7439'] });
         const t = setTimeout(() => setArrival(null), 2600);
         seen.current = ids;
         return () => clearTimeout(t);
@@ -83,7 +83,7 @@ export function Lobby({ view, send, onMenu }: { view: TableView; send: (m: Clien
           {invite && (
             <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
               <div className="mt-4 flex flex-col items-center gap-2 rounded-2xl bg-paper p-4">
-                <div className="rounded-2xl bg-ink p-3"><QRCodeSVG value={link} size={168} bgColor="#FFF6EA" fgColor="#120E0C" /></div>
+                <div className="rounded-2xl bg-white p-3"><QRCodeSVG value={link} size={168} bgColor="#ffffff" fgColor="#27241b" /></div>
                 <b className="font-display text-[22px] tracking-widest">{view.code}</b>
               </div>
             </motion.div>
@@ -95,7 +95,7 @@ export function Lobby({ view, send, onMenu }: { view: TableView; send: (m: Clien
         <section aria-label="Table taste" className="relative overflow-hidden rounded-3xl bg-card p-4">
           <AnimatePresence>
             {arrival && (
-              <motion.div key={arrival.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} className="absolute inset-x-4 bottom-4 z-10 flex items-center gap-2 rounded-full bg-ink px-3 py-2 text-[14px] font-semibold text-paper shadow-lg" role="status">
+              <motion.div key={arrival.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} className="absolute inset-x-4 bottom-4 z-10 flex items-center gap-2 rounded-full bg-[var(--solid)] px-3 py-2 text-[14px] font-bold text-[var(--on-solid)]" role="status">
                 <Avatar name={arrival.name} color={colorOf(view.members, arrival.id)} size={24} />{arrival.name}'s taste landed
               </motion.div>
             )}
@@ -103,7 +103,7 @@ export function Lobby({ view, send, onMenu }: { view: TableView; send: (m: Clien
           <div className="flex items-center justify-between">
             <div><h2 className="font-display text-[20px] leading-none">Our taste</h2><p className="mt-1 text-[13px] text-sub">How well your tastes overlap</p></div>
             <div className="relative h-[64px] w-[64px]" role="img" aria-label={`Table harmony ${view.menu.harmony}%`}>
-              <svg viewBox="0 0 80 80" className="h-full w-full -rotate-90"><circle cx="40" cy="40" r="34" fill="none" stroke="#3A2E25" strokeWidth="8" /><motion.circle cx="40" cy="40" r="34" fill="none" stroke="#3DDC97" strokeWidth="8" strokeLinecap="round" strokeDasharray={ring} initial={false} animate={{ strokeDashoffset: ring * (1 - view.menu.harmony / 100) }} /></svg>
+              <svg viewBox="0 0 80 80" className="h-full w-full -rotate-90"><circle cx="40" cy="40" r="34" fill="none" stroke="var(--line)" strokeWidth="8" /><motion.circle cx="40" cy="40" r="34" fill="none" stroke="var(--accent)" strokeWidth="8" strokeLinecap="round" strokeDasharray={ring} initial={false} animate={{ strokeDashoffset: ring * (1 - view.menu.harmony / 100) }} /></svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center"><span className="text-[16px] font-semibold leading-none"><NumberFlow value={view.menu.harmony} suffix="%" /></span></div>
             </div>
           </div>

@@ -18,7 +18,7 @@ test.describe('Menu', () => {
     await joinAsGuest(p);
     await addDemoFriends(p, 1);
     await tab(p, 'Menu');
-    const row = p.locator('section[aria-labelledby="share-h"] .relative.overflow-hidden').first();
+    const row = p.locator('section[aria-labelledby="full-h"] .relative.overflow-hidden').first();
     await row.scrollIntoViewIfNeeded();
     const box = (await row.boundingBox())!;
     await p.mouse.move(box.x + 30, box.y + box.height / 2); await p.mouse.down();

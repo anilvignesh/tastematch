@@ -104,18 +104,18 @@ export function TablePage({ code }: { code: string }) {
 
   return (
     <Screen>
-      <BaoBar step={step} mood={mood} line={line} title={RESTAURANT.name} eyebrow={`Table ${view.code}`} offline={status !== 'live'} />
+      <BaoBar step={step} mood={mood} line={line} title={RESTAURANT.name} eyebrow={`Table ${view.code}`} offline={status !== 'live'} onOrder={asking ? undefined : () => { buzz(); setTab('order'); }} />
       {asking ? (
         <AskBao view={view} send={send} onClose={(added) => { setAsking(false); setTab(added ? 'order' : 'menu'); }} />
       ) : (
         <>
-          <nav aria-label="Table sections" className="sticky top-0 z-20 -mx-5 mb-5 bg-paper/90 px-5 py-2 backdrop-blur">
-            <div className="relative grid grid-cols-3 rounded-full border border-line bg-card p-1">
+          <nav aria-label="Table sections" className="sticky top-0 z-20 -mx-5 mb-4 bg-paper px-5 py-2">
+            <div className="grid grid-cols-[1fr_1.15fr_1.15fr] gap-1 rounded-xl bg-line p-1">
               {(['table', 'menu', 'order'] as Tab[]).map((t) => (
-                <button key={t} type="button" aria-current={tab === t ? 'page' : undefined} onClick={() => { buzz(); setTab(t); }} className="relative z-10 min-h-11 rounded-full text-[15px] font-semibold">
-                  {tab === t && <motion.span layoutId="tab" className="absolute inset-0 -z-10 rounded-full bg-forest" transition={{ type: 'spring', stiffness: 400, damping: 34 }} />}
-                  <span className={tab === t ? 'text-card' : 'text-ink'}>{t === 'table' ? 'Table' : t === 'menu' ? 'Menu' : 'Order'}</span>
-                  {t === 'order' && cartCount > 0 && <motion.span key={cartCount} initial={{ scale: 1.8 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 15 }} className="ml-1.5 inline-block rounded-full bg-chilli px-1.5 text-[12px] text-card">{cartCount}</motion.span>}
+                <button key={t} type="button" aria-current={tab === t ? 'page' : undefined} onClick={() => { buzz(); setTab(t); }} className={`flex h-11 items-center justify-center gap-1.5 rounded-[10px] text-[13px] transition-colors ${tab === t ? 'bg-card font-bold' : 'font-normal'}`}>
+                  <TabIcon t={t} />
+                  <span>{t === 'table' ? 'Table' : t === 'menu' ? 'Menu' : 'Order'}</span>
+                  {t === 'order' && cartCount > 0 && <motion.span key={cartCount} initial={{ scale: 1.8 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 500, damping: 15 }} className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-forest px-[5px] text-[11px] font-bold leading-none text-on">{cartCount}</motion.span>}
                 </button>
               ))}
             </div>
@@ -131,5 +131,15 @@ export function TablePage({ code }: { code: string }) {
         </>
       )}
     </Screen>
+  );
+}
+
+function TabIcon({ t }: { t: Tab }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {t === 'table' && <><rect x="3" y="8" width="18" height="4" rx="1" /><line x1="6" y1="12" x2="6" y2="20" /><line x1="18" y1="12" x2="18" y2="20" /></>}
+      {t === 'menu' && <><line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="14" y2="17" /></>}
+      {t === 'order' && <><path d="M6 8h12l-1 12H7L6 8z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></>}
+    </svg>
   );
 }

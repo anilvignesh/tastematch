@@ -1,26 +1,7 @@
-/** Dish photos from Wikimedia Commons (see /credits). Dishes not listed use drawn art. */
-export const PHOTOS: Record<string, string> = {
-  "Paneer Tikka": "/media/paneer-tikka.jpg",
-  "Tandoori Chicken": "/media/tandoori-chicken.jpg",
-  "Amritsari Fish": "/media/amritsari-fish.jpg",
-  "Prawn Koliwada": "/media/prawn-koliwada.jpg",
-  "Masala Peanut Chaat": "/media/masala-peanuts.jpg",
-  "Dal Makhani": "/media/dal-makhani.jpg",
-  "Butter Chicken": "/media/butter-chicken.jpg",
-  "Mutton Rogan Josh": "/media/mutton-rogan-josh.jpg",
-  "Palak Paneer": "/media/palak-paneer.jpg",
-  "Chole Masala": "/media/chole-bhature.jpg",
-  "Egg Curry": "/media/egg-curry.jpg",
-  "Chicken Dum Biryani": "/media/chicken-dum-biryani.jpg",
-  "Veg Pulao": "/media/jain-veg-pulao.jpg",
-  "Jeera Rice": "/media/jeera-rice.jpg",
-  "Butter Naan": "/media/butter-naan.jpg",
-  "Tandoori Roti": "/media/tandoori-roti.jpg",
-  "Laccha Paratha": "/media/laccha-paratha.jpg",
-  "Gulab Jamun": "/media/gulab-jamun.jpg",
-  "Rasmalai": "/media/rasmalai.jpg",
-  "Mango Kulfi": "/media/kulfi-falooda.jpg",
-  "Mango Lassi": "/media/mango-lassi.jpg",
-  "Masala Whisky Sour": "/media/masala-whisky-sour.jpg",
-  "Spicy Guava Margarita": "/media/spicy-guava-margarita.jpg"
-};
+/** One studio photo per dish, in public/media/j. */
+const DISHES = ['Paneer Tikka', 'Hara Bhara Kebab', 'Masala Peanut Chaat', 'Chilli Paneer', 'Dal Makhani', 'Palak Paneer', 'Jain Veg Kurma', 'Chole Masala', 'Jeera Rice', 'Veg Pulao', 'Laccha Paratha', 'Garlic Naan', 'Butter Naan', 'Tandoori Roti', 'Rasmalai', 'Mango Kulfi', 'Gulab Jamun', 'Fruit Chaat Sorbet', 'Masala Chaas', 'Mango Lassi', 'Kokum Cooler', 'Spicy Guava Margarita',
+  'Tandoori Chicken', 'Amritsari Fish', 'Prawn Koliwada', 'Butter Chicken', 'Mutton Rogan Josh', 'Goan Prawn Curry', 'Egg Curry', 'Chicken Dum Biryani', 'Masala Whisky Sour'];
+const slug = (n: string) => n.toLowerCase().replace(/[^a-z]+/g, '-');
+
+/** Photo per dish name. A dish not listed uses drawn art. */
+export const PHOTOS: Record<string, string> = Object.fromEntries(DISHES.map((n) => [n, `/media/j/${slug(n)}.jpg`]));

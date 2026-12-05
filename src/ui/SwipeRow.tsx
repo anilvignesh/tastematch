@@ -21,9 +21,9 @@ export function SwipeRow({ children, onOpen, onAdd, addLabel, disabled = false, 
   const add = () => { buzz('success'); onAdd(); done(); };
 
   return (
-    <div className={`relative overflow-hidden rounded-2xl ${className}`}>
+    <div className={`relative overflow-hidden rounded-[20px] ${className}`}>
       {!disabled && (
-        <motion.div aria-hidden="true" style={{ opacity: reveal }} className={`absolute inset-0 flex items-center gap-2 pl-5 font-semibold text-card ${armed ? 'bg-forest' : 'bg-forest/80'}`}>
+        <motion.div aria-hidden="true" style={{ opacity: reveal }} className={`absolute inset-0 flex items-center gap-2 pl-5 font-bold text-on ${armed ? 'bg-forest' : 'bg-forest/80'}`}>
           <motion.svg style={{ scale }} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></motion.svg>
           Add
         </motion.div>
@@ -35,16 +35,16 @@ export function SwipeRow({ children, onOpen, onAdd, addLabel, disabled = false, 
         onDragEnd={(_, i) => { if (i.offset.x > THRESHOLD) add(); setArmed(false); setTimeout(() => { dragged.current = false; }, 50); }}
         animate={showHint ? { x: [0, 46, 0] } : undefined} transition={showHint ? { delay: 0.8, duration: 1.1, ease: 'easeInOut' } : undefined}
         onAnimationComplete={() => { if (showHint) animate(x, 0); }}
-        className="relative flex items-center gap-1 border border-line bg-card"
+        className="relative flex items-center gap-1 bg-card"
       >
         <button type="button" onClick={() => { if (!dragged.current) onOpen(); }} className="flex min-w-0 flex-1 items-center gap-3 p-2.5 text-left">{children}</button>
         {!disabled && (
-          <button type="button" aria-label={addLabel} onClick={add} className="mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-paper text-forest active:scale-90">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          <button type="button" aria-label={addLabel} onClick={add} className="mr-1.5 grid h-11 w-11 shrink-0 place-items-center active:scale-90"><span className="grid h-8 w-8 place-items-center rounded-full bg-forest text-on">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></span>
           </button>
         )}
       </motion.div>
-      {showHint && <div className="pointer-events-none absolute right-16 top-1/2 -translate-y-1/2 rounded-full bg-ink px-2.5 py-1 text-[11px] font-semibold text-card">Swipe right to add</div>}
+      {showHint && <div className="pointer-events-none absolute right-16 top-1/2 -translate-y-1/2 rounded-full bg-[var(--solid)] px-2.5 py-1 text-[11px] font-bold text-[var(--on-solid)]">Swipe right to add</div>}
     </div>
   );
 }

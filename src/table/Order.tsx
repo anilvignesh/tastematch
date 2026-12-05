@@ -11,7 +11,6 @@ import { passportOf } from './shared.tsx';
 import type { ClientMsg, TableView } from '../../shared/protocol.ts';
 import { REWARD_AT, earn, useAccount } from '../lib/account.ts';
 import { buzz } from '../lib/feedback.ts';
-import StarBorder from '../ui/reactbits/StarBorder.tsx';
 import { Cooking } from '../ui/Cooking.tsx';
 import { Bao } from '../ui/Bao.tsx';
 import { Emoji } from '../ui/Emoji.tsx';
@@ -34,7 +33,7 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
   useEffect(() => {
     if (view.orders.length > prevCount.current) {
       setJustSent(view.orders[view.orders.length - 1].number);
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) confetti({ particleCount: 70, spread: 60, origin: { y: 0.35 }, colors: ['#FFB020', '#FF4D3D', '#3DDC97'] });
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) confetti({ particleCount: 70, spread: 60, origin: { y: 0.35 }, colors: ['#ff7439', '#f9c5a6', '#ffd6ea', '#27241b'] });
     }
     prevCount.current = view.orders.length;
   }, [view.orders]);
@@ -60,7 +59,7 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
       {view.cart.length > 0 && (
         <section aria-labelledby="cart-h">
           <h2 id="cart-h" className="mb-3 font-display text-[24px] leading-none">{view.orders.length ? 'Add to your order' : 'Your order'}</h2>
-          <ul ref={cartList} className="divide-y divide-line rounded-[24px] border border-line bg-card px-3">
+          <ul ref={cartList} className="divide-y divide-line rounded-[24px] border border-transparent bg-card px-3">
             {view.cart.map((l) => {
               const d = dish(l.dishId);
               const mineToEdit = !!view.me;
@@ -69,7 +68,7 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
                   <DishArt dish={d} size={48} />
                   <div className="min-w-0 flex-1"><div className="truncate font-semibold">{d.name}</div><div className="text-[13px] text-sub">{rupees(d.price * l.qty)}</div></div>
                   {mineToEdit && (
-                    <div className="flex items-center rounded-full border border-line">
+                    <div className="flex items-center rounded-full bg-line">
                       <button type="button" aria-label={`One less ${d.name}`} onClick={() => send({ t: 'cart', dishId: l.dishId, qty: l.qty - 1 })} className="h-11 w-11 text-[20px]">−</button>
                       <span className="w-5 text-center font-semibold tabular-nums">{l.qty}</span>
                       <button type="button" aria-label={`One more ${d.name}`} onClick={() => send({ t: 'cart', dishId: l.dishId, qty: l.qty + 1 })} className="h-11 w-11 text-[20px]">+</button>
@@ -96,9 +95,9 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
 
       <AnimatePresence>
         {last && justSent === last.number && (
-          <motion.section initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="rounded-[28px] bg-forest p-5 text-center text-paper shadow-[0_8px_0_#B97700]">
+          <motion.section initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="rounded-[28px] bg-forest p-5 text-center text-on">
             <div className="flex justify-center"><Bao mood="eating" tummy={0.85} size={110} /></div>
-            <div className="text-[13px] font-bold uppercase tracking-wider text-paper/70">Order #{last.number} · Table {view.code}</div>
+            <div className="text-[13px] font-bold uppercase tracking-wider text-on/70">Order #{last.number} · Table {view.code}</div>
             <div className="mt-1 font-display text-[28px] leading-none">Sent! 🔥</div>
             <div className="mt-1 font-display text-[22px] tabular-nums">{rupees(last.total)}</div>
 
@@ -107,7 +106,7 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
       </AnimatePresence>
 
       {view.orders.length > 0 && (
-        <section aria-labelledby="live-h" className="rounded-[24px] border border-line bg-card p-4">
+        <section aria-labelledby="live-h" className="rounded-[24px] border border-transparent bg-card p-4">
           <ul className="mt-2 space-y-2">
             {view.orders.map((o) => (
               <li key={o.number} className="flex items-center justify-between text-[15px]">
@@ -132,7 +131,7 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
             {rateable.map((id) => {
               const d = dish(id), r = myRatings(id);
               return (
-                <li key={id} className="flex items-center gap-3 rounded-2xl border border-line bg-card p-2.5">
+                <li key={id} className="flex items-center gap-3 rounded-2xl border border-transparent bg-card p-2.5">
                   <DishArt dish={d} size={64} />
                   <div className="min-w-0 flex-1">
                   <div className="font-semibold">{d.name}{braveIds.has(id) && <span className="ml-1.5 rounded bg-plum/10 px-1.5 text-[11px] font-semibold text-plum">Brave Bite</span>}</div>
@@ -158,18 +157,18 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
               <div className="text-[13px] font-semibold text-sub">{points >= REWARD_AT ? '🍨 Free dessert unlocked' : `🍨 ${REWARD_AT - points} to a free dessert`}</div>
             </div>
           </div>
-          <div className="mt-3"><Bar value={(points / REWARD_AT) * 100} color="#C8432B" label="Points to free dessert" /></div>
+          <div className="mt-3"><Bar value={(points / REWARD_AT) * 100} color="var(--accent)" label="Points to free dessert" /></div>
           {account.badges.filter((b) => !b.startsWith('rated-')).length > 0 && <div className="mt-3 flex flex-wrap gap-2">{account.badges.filter((b) => !b.startsWith('rated-')).map((b) => <span key={b} className="inline-flex items-center gap-1.5 rounded-full bg-card py-1 pl-1.5 pr-3 text-[13px] font-semibold"><Emoji name={b === 'Brave Bite' ? 'compass' : 'trophy'} size={20} />{b}</span>)}</div>}
         </section>
       )}
 
 
-      {view.cart.length > 0 && <Dock>{confirmSend && picking.length > 0 && <p role="status" className="mb-2 text-center text-[14px] font-semibold text-ink">{names(picking.map((m) => m.name))} {picking.length === 1 ? "hasn't" : "haven't"} added anything yet.</p>}<StarBorder as="button" color="#FFF6EA" backgroundColor="#FFB020" textColor="#120E0C" radius={20} thickness={2} className="btn w-full font-display text-[19px]" disabled={!view.me} onClick={() => { if (picking.length && !confirmSend) { buzz(); setConfirmSend(true); return; } buzz('success'); send({ t: 'send' }); }}>{confirmSend && picking.length ? `Send anyway · ${rupees(view.total)}` : `Send to kitchen · ${rupees(view.total)}`}</StarBorder></Dock>}
+      {view.cart.length > 0 && <Dock>{confirmSend && picking.length > 0 && <p role="status" className="mb-2 text-center text-[14px] font-semibold text-ink">{names(picking.map((m) => m.name))} {picking.length === 1 ? "hasn't" : "haven't"} added anything yet.</p>}<button type="button" className="btn btn-primary w-full" disabled={!view.me} onClick={() => { if (picking.length && !confirmSend) { buzz(); setConfirmSend(true); return; } buzz('success'); send({ t: 'send' }); }}>{confirmSend && picking.length ? `Send anyway · ${rupees(view.total)}` : `Send to kitchen · ${rupees(view.total)}`}</button></Dock>}
     </div>
   );
 }
 
-const BAND_COLOUR: Record<HungerBand, string> = { 'Not enough': '#FF4D3D', 'About right': '#FFB020', Plenty: '#3DDC97' };
+const BAND_COLOUR: Record<HungerBand, string> = { 'Not enough': 'var(--accent)', 'About right': 'var(--ink)', Plenty: 'var(--accent-deep)' };
 
 /** How full the table will be, counting what was already sent plus the cart. */
 function HungerMeter({ lines, people }: { lines: { dishId: number; qty: number }[]; people: number }) {

@@ -55,7 +55,7 @@ export function PassportFlow({ onDone, onCancel }: { onDone: () => void; onCance
             <h1 className="font-display text-[30px] leading-[1.05]">Your taste, ready at any restaurant.</h1>
             <label className="block">
               <span className="mb-2 block text-[14px] font-semibold">Mobile number</span>
-              <div className="flex h-14 items-center gap-2 rounded-2xl border border-line bg-card px-4 focus-within:border-forest">
+              <div className="flex h-14 items-center gap-2 rounded-2xl border border-transparent bg-card px-4 focus-within:border-forest">
                 <span className="text-sub">+91</span>
                 <input autoFocus inputMode="numeric" autoComplete="tel-national" maxLength={10} value={mobile} onChange={(e) => setMobile(e.target.value.replace(/\D/g, ''))} className="h-full flex-1 bg-transparent text-[18px] tracking-wider outline-none" placeholder="98765 43210" aria-label="Mobile number" />
               </div>
@@ -68,7 +68,7 @@ export function PassportFlow({ onDone, onCancel }: { onDone: () => void; onCance
             <h1 className="font-display text-[28px] leading-[1.05]">Enter the code</h1>
             <p className="-mt-3 text-sub">Sent to +91 {mobile}. For this demo the code is <b className="text-ink">{DEMO_CODE}</b>.</p>
             <input autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={4} value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '')); setCodeErr(''); }} aria-label="4-digit code" aria-invalid={!!codeErr} aria-describedby="code-err"
-              className="h-16 rounded-2xl border border-line bg-card text-center text-[26px] tracking-[.6em] outline-none focus:border-forest" />
+              className="h-16 rounded-2xl border border-transparent bg-card text-center text-[26px] tracking-[.6em] outline-none focus:border-forest" />
             <p id="code-err" role="alert" className="-mt-3 min-h-5 text-[14px] text-chilli">{codeErr}</p>
             <Dock><button type="button" className="btn btn-primary w-full" disabled={code.length !== 4} onClick={() => { if (code !== DEMO_CODE) { setCodeErr(`That code didn't match. Try ${DEMO_CODE}.`); return; } login(mobile); setStep('name'); }}>Verify</button></Dock>
           </motion.section>
@@ -78,7 +78,7 @@ export function PassportFlow({ onDone, onCancel }: { onDone: () => void; onCance
             <BaoSays>What should your friends see at the table?</BaoSays>
             <label className="block">
               <span className="mb-2 block text-[14px] font-semibold">Your first name</span>
-              <input autoFocus maxLength={20} value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" className="h-14 w-full rounded-2xl border border-line bg-card px-4 text-[18px] outline-none focus:border-forest" placeholder="Naomi" />
+              <input autoFocus maxLength={20} value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" className="h-14 w-full rounded-2xl border border-transparent bg-card px-4 text-[18px] outline-none focus:border-forest" placeholder="Naomi" />
             </label>
             <Dock><button type="button" className="btn btn-primary w-full" disabled={!name.trim()} onClick={() => setStep('sources')}>Next</button></Dock>
           </motion.section>
@@ -93,7 +93,7 @@ export function PassportFlow({ onDone, onCancel }: { onDone: () => void; onCance
                 return (
                   <button type="button" key={s.id} role="switch" aria-checked={on} onClick={() => setSources(on ? sources.filter((x) => x !== s.id) : [...sources, s.id])}
                     className={`flex w-full items-center gap-3 rounded-2xl border bg-card p-3 text-left transition-colors ${on ? 'border-forest' : 'border-line'}`}>
-                    <span className="grid h-11 w-11 place-items-center rounded-xl font-display text-[20px] text-card" style={{ background: s.color }}>{s.letter}</span>
+                    <span className="grid h-11 w-11 place-items-center rounded-xl font-display text-[20px] text-on" style={{ background: s.color }}>{s.letter}</span>
                     <span className="flex-1"><span className="block font-semibold">{s.id}</span><span className="text-[13px] text-sub">{s.id === 'Gmail' ? s.note : `${count} sample orders · ${s.note}`}</span></span>
                     <span className={`relative h-7 w-12 rounded-full transition-colors ${on ? 'bg-forest' : 'bg-line'}`}><motion.span layout className="absolute top-1 h-5 w-5 rounded-full bg-card" style={{ left: on ? 24 : 4 }} /></span>
                   </button>
@@ -174,7 +174,7 @@ function TasteTest({ onDone }: { onDone: (o: Order[]) => void }) {
       <BaoSays>Quick taste test. How do you feel about these?</BaoSays>
       <div className="text-[13px] font-semibold text-sub">{i + 1} of {items.length}</div>
       <AnimatePresence mode="wait">
-        <motion.div key={c[0]} initial={{ opacity: 0, rotate: -2, y: 20 }} animate={{ opacity: 1, rotate: 0, y: 0 }} exit={{ opacity: 0, x: -60, rotate: -6 }} className="rounded-[28px] border border-line bg-card p-6 text-center">
+        <motion.div key={c[0]} initial={{ opacity: 0, rotate: -2, y: 20 }} animate={{ opacity: 1, rotate: 0, y: 0 }} exit={{ opacity: 0, x: -60, rotate: -6 }} className="rounded-[28px] border border-transparent bg-card p-6 text-center">
           <div className="eyebrow">{c[1]}</div>
           <div className="mt-2 font-display text-[28px] leading-tight">{c[0]}</div>
         </motion.div>
@@ -193,7 +193,7 @@ function Reveal({ onDone }: { onDone: () => void }) {
   const p = account!.passport!;
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    confetti({ particleCount: 90, spread: 70, origin: { y: 0.3 }, colors: ['#1F4D3A', '#C8432B', '#E9A23B', '#FBF8F1'] });
+    confetti({ particleCount: 90, spread: 70, origin: { y: 0.3 }, colors: ['#ff7439', '#f9c5a6', '#ffd6ea', '#27241b'] });
   }, []);
   return (
     <motion.section {...pageAnim} className="flex flex-1 flex-col gap-5">

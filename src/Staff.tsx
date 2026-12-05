@@ -51,7 +51,7 @@ export function Staff() {
 
       <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-4">
         {([['Diners with a passport', view?.diners ?? 0, ''], ['Tables open', tables.length, ''], ['Orders', orders.length, ''], ['Revenue', revenue, '₹']] as const).map(([k, v, pre]) => (
-          <div key={k} className="rounded-[22px] border border-line bg-card p-4">
+          <div key={k} className="rounded-[22px] border border-transparent bg-card p-4">
             <div className="font-display text-[34px] leading-none tabular-nums"><NumberFlow value={v} prefix={pre} locales="en-IN" /></div>
             <div className="mt-1 text-[13px] text-sub">{k}</div>
           </div>
@@ -68,11 +68,11 @@ export function Staff() {
                 const allergic = t.people.filter((p) => p.allergies.length);
                 const fresh = t.orders.filter((o) => !o.seen);
                 return (
-                  <motion.article layout key={t.code} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={`rounded-[24px] border bg-card p-4 ${fresh.length ? 'border-chilli shadow-[0_0_0_4px_rgba(200,67,43,.12)]' : 'border-line'}`}>
+                  <motion.article layout key={t.code} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={`rounded-[24px] border bg-card p-4 ${fresh.length ? 'border-chilli' : 'border-line'}`}>
                     <div className="flex items-center justify-between gap-3">
                       <h3 className="font-display text-[22px]">Table {t.code}</h3>
                       <div className="flex items-center gap-2">
-                        {fresh.length > 0 && <span className="animate-pulse rounded-full bg-chilli px-2.5 py-1 text-[12px] font-bold uppercase tracking-wider text-card">New order</span>}
+                        {fresh.length > 0 && <span className="animate-pulse rounded-full bg-chilli px-2.5 py-1 text-[12px] font-bold uppercase tracking-wider text-on">New order</span>}
                         <span className="text-[13px] text-sub">Harmony {t.harmony}%</span>
                       </div>
                     </div>
@@ -107,7 +107,7 @@ export function Staff() {
         </section>
 
         <aside className="space-y-4">
-          <section className="rounded-[24px] border border-line bg-card p-4">
+          <section className="rounded-[24px] border border-transparent bg-card p-4">
             <h2 className="font-display text-[20px]">Live feed</h2>
             {feed.length === 0 ? <p className="text-[14px] text-sub">Joins, picks and orders appear here as they happen.</p> : (
               <ul className="mt-2 space-y-1.5">
@@ -123,19 +123,19 @@ export function Staff() {
               </ul>
             )}
           </section>
-          <section className="rounded-[24px] border border-line bg-card p-4">
+          <section className="rounded-[24px] border border-transparent bg-card p-4">
             <h2 className="font-display text-[20px]">Who's eating today</h2>
             {personas.length === 0 ? <p className="text-[14px] text-sub">Taste personas appear as diners join.</p> : (
               <div className="mt-2 flex items-center gap-4">
                 <svg width="128" height="128" viewBox="0 0 128 128" role="img" aria-label={personas.map(([p, n]) => `${p} ${n}`).join(', ')}>
                   {arcs.map((a) => <motion.path key={a.p} d={a.d} fill="none" stroke={a.color} strokeWidth="18" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.8 }} />)}
-                  <text x="64" y="70" textAnchor="middle" fontSize="22" fontFamily="Bricolage Grotesque, sans-serif" fontWeight="800" fill="#FFF6EA">{personaTotal}</text>
+                  <text x="64" y="70" textAnchor="middle" fontSize="22" fontFamily="Arimo, sans-serif" fontWeight="700" fill="var(--ink)">{personaTotal}</text>
                 </svg>
                 <ul className="flex-1 space-y-1.5 text-[14px]">{arcs.map((a) => <li key={a.p} className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{ background: a.color }} /><Emoji name={personaEmoji(a.p)} size={18} /><span className="flex-1">{a.p}</span><span className="tabular-nums text-sub">{a.n}</span></li>)}</ul>
               </div>
             )}
           </section>
-          <section className="rounded-[24px] border border-line bg-card p-4">
+          <section className="rounded-[24px] border border-transparent bg-card p-4">
             <h2 className="font-display text-[20px]">Most ordered</h2>
             {top.length === 0 ? <p className="text-[14px] text-sub">No orders yet.</p> : (
               <ol className="mt-2 space-y-2 text-[14px]">{top.map(([id, n]) => (
@@ -144,7 +144,7 @@ export function Staff() {
               ))}</ol>
             )}
           </section>
-          <section className="rounded-[24px] border border-line bg-card p-4">
+          <section className="rounded-[24px] border border-transparent bg-card p-4">
             <h2 className="font-display text-[20px]">Menu gaps</h2>
             {gaps.length === 0 ? <p className="text-[14px] text-sub">No dish is hidden for most of today's diners.</p> : (
               <>
@@ -153,7 +153,7 @@ export function Staff() {
               </>
             )}
           </section>
-          <section className="rounded-[24px] border border-line bg-card p-4">
+          <section className="rounded-[24px] border border-transparent bg-card p-4">
             <h2 className="font-display text-[20px]">Did it match?</h2>
             {ratings.length === 0 ? <p className="text-[14px] text-sub">Ratings appear after diners eat.</p> : (
               <ul className="mt-2 space-y-2 text-[14px]">{ratings.slice(0, 6).map((r) => (

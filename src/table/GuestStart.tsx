@@ -44,7 +44,7 @@ export function GuestStart({ code, onFull, onPick }: { code: string; onFull: () 
       </div>
       <label className="mt-5 block">
         <span className="mb-1.5 block text-[14px] font-semibold">Your first name <span className="font-normal text-sub">(optional)</span></span>
-        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={20} autoComplete="given-name" placeholder="Guest" className="h-13 h-[52px] w-full rounded-2xl border border-line bg-card px-4 text-[17px] outline-none focus:border-forest" />
+        <input value={name} onChange={(e) => setName(e.target.value)} maxLength={20} autoComplete="given-name" placeholder="Guest" className="h-13 h-[52px] w-full rounded-2xl border border-transparent bg-card px-4 text-[17px] outline-none focus:border-forest" />
       </label>
       <div className="mt-4" role="group" aria-label="Food rules, optional">
         <span className="mb-1.5 block text-[14px] font-semibold">Any food rules? <span className="font-normal text-sub">(optional)</span></span>
@@ -57,7 +57,7 @@ export function GuestStart({ code, onFull, onPick }: { code: string; onFull: () 
       <div className="mt-2 grid grid-cols-2 gap-3">
         {PRESETS.map((p, i) => (
           <motion.button key={p.title} type="button" onClick={() => pick(i)} whileTap={{ scale: 0.96 }} initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}
-            className="flex flex-col items-start gap-2 rounded-[24px] border-2 border-line bg-card p-4 text-left shadow-[0_6px_0_#3A2E25] hover:border-forest active:translate-y-1 active:shadow-[0_2px_0_#3A2E25]">
+            className="flex flex-col items-start gap-2 rounded-[24px] border-2 border-transparent bg-card p-4 text-left hover:border-forest active:translate-y-1">
             <Emoji name={p.emoji} size={64} />
             <span className="font-display text-[21px] leading-[1.05]">{p.title}</span>
             <span className="text-[12px] font-semibold text-sub">{diet ? p.line.replace(/non-veg/i, diet.toLowerCase()) : p.line}</span>

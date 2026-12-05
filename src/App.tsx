@@ -9,7 +9,7 @@ export default function App() {
   const code = codeIn(path);
   return (
     <>
-      <Toaster position="bottom-center" offset={92} mobileOffset={{ bottom: 92 }} toastOptions={{ style: { borderRadius: 14, background: '#2A211B', color: '#FFF6EA', border: '1px solid #3A2E25', fontFamily: 'Inter, system-ui, sans-serif', fontSize: 14 } }} />
+      <Toaster position="bottom-center" offset={92} mobileOffset={{ bottom: 92 }} toastOptions={{ style: { borderRadius: 16, background: 'var(--solid)', color: 'var(--on-solid)', border: 'none', fontFamily: 'Arimo, system-ui, sans-serif', fontSize: 14 } }} />
       {path.startsWith('/staff') ? <Staff /> : code ? <TablePage code={code} /> : <Home />}
     </>
   );

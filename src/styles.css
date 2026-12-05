@@ -1,39 +1,120 @@
 @import "tailwindcss";
 
+/* Colours come from CSS variables so one set of class names serves both themes. */
 @theme {
-  --color-paper: #120E0C;
-  --color-card: #1F1814;
-  --color-ink: #FFF6EA;
-  --color-sub: #BFAF9A;
-  --color-line: #3A2E25;
-  --color-forest: #FFB020;
-  --color-forest-deep: #B97700;
-  --color-forest-soft: #3A2A10;
-  --color-saffron: #3DDC97;
-  --color-saffron-soft: #173A2B;
-  --color-chilli: #FF4D3D;
-  --color-chilli-soft: #3A1A16;
-  --color-plum: #9B8CFF;
-  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
-  --font-sans: Inter, system-ui, sans-serif;
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-sub: var(--sub);
+  --color-line: var(--line);
+  --color-on: var(--on);
+  --color-forest: var(--accent);
+  --color-forest-deep: var(--accent-deep);
+  --color-forest-soft: var(--accent-soft);
+  --color-saffron: var(--good);
+  --color-saffron-soft: var(--good-soft);
+  --color-chilli: var(--accent);
+  --color-chilli-soft: var(--accent-soft);
+  --color-plum: var(--accent-deep);
+  --color-peach: var(--peach);
+  --color-pink: var(--pink);
+  --font-display: "Arimo", system-ui, sans-serif;
+  --font-sans: "Arimo", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --paper: #faf1e8;
+  --card: #fff9f1;
+  --ink: #27241b;
+  --sub: #8b877c;
+  --line: #f0e8df;
+  --on: #ffffff;
+  --accent: #ff7439;
+  --accent-deep: #c96b43;
+  --accent-soft: #fff3e8;
+  --good: #c96b43;
+  --good-soft: #ffe1f0;
+  --peach: #f9c5a6;
+  --pink: #ffd6ea;
+  --solid: #27241b;      /* filled buttons, mic, active chips */
+  --on-solid: #ffffff;
+  --sheet: #ff7439;      /* the orange "Just for you" band */
+  --on-sheet: #ffffff;
+  --sheet-card: rgba(255, 255, 255, 0.14);
+  --hero-ink: #27241b;
+  --art-1: #ffe9f3;
+  --art-2: #fff0e6;
+  --rank: rgba(255, 249, 241, 0.72);
+  --tag: #fff3e8;
+  --tag-sheet: #ffe1f0;
+  --tag-sheet-deep: #eec4a9;
+  --tag-sheet-ink: #27241b;
+  --sheet-match-bg: #ffffff;
+  --sheet-plus: #ff7439;
+  --sheet-price: #fff3e8;
+  --disc: #2b271f;
+  --chevron-bg: #27271e;
+  --chevron-ink: #ffffff;
+  --placeholder: #aaaaaa;
+  --hidden-note: #999999;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #161411;
+  --card: #221f1a;
+  --ink: #f5ede4;
+  --sub: #a69e94;
+  --line: #2c2822;
+  --on: #fff8f2;
+  --accent: #ff7439;
+  --accent-deep: #ff7439;
+  --accent-soft: #332118;
+  --good: #ff7439;
+  --good-soft: #2e1f27;
+  --peach: #332118;
+  --pink: #2e1f27;
+  --solid: #f5ede4;
+  --on-solid: #161411;
+  --sheet: #c84d1b;
+  --on-sheet: #fff8f2;
+  --sheet-card: rgba(22, 20, 17, 0.24);
+  --hero-ink: #f5ede4;
+  --art-1: #422b37;
+  --art-2: #3a262f;
+  --rank: rgba(22, 20, 17, 0.55);
+  --tag: rgba(22, 20, 17, 0.8);
+  --tag-sheet: rgba(22, 20, 17, 0.8);
+  --tag-sheet-deep: rgba(48, 30, 22, 0.88);
+  --tag-sheet-ink: #f5ede4;
+  --sheet-match-bg: #161411;
+  --sheet-plus: #c84d1b;
+  --sheet-price: #ffe8dc;
+  --disc: #2c2822;
+  --chevron-bg: #2c2822;
+  --chevron-ink: #f5ede4;
+  --placeholder: #756e66;
+  --hidden-note: #7d766e;
 }
 
 @layer base {
   html, body, #root { min-height: 100%; }
-  body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); font-size: 16px; line-height: 1.35; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; }
   button { font: inherit; color: inherit; cursor: pointer; }
-  :focus-visible { outline: 3px solid #FFB020; outline-offset: 2px; border-radius: 12px; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
 }
-.font-display { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.015em; }
-.grain { background-image: radial-gradient(rgba(255,246,234,.03) 1px, transparent 1px); background-size: 3px 3px; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 52px; padding: 0 1.25rem; border-radius: 16px; font-weight: 600; font-size: 16px; transition: transform .12s ease, background .2s ease; }
-.btn:active { transform: scale(.98); }
-.btn-primary { background: var(--color-forest); color: #120E0C; }
-.btn-primary:disabled { background: #3A2E25; color: #8E7D6A; cursor: not-allowed; }
-.btn-ghost { background: var(--color-card); border: 1px solid var(--color-line); color: var(--color-ink); }
+.font-display { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.035em; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px; padding: 0 1.5rem; border-radius: 12px; font-weight: 700; font-size: 15px; transition: transform .15s ease, background .15s ease; }
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--solid); color: var(--on-solid); }
+.btn-primary:disabled { background: var(--line); color: var(--sub); cursor: not-allowed; }
+.btn-ghost { background: var(--card); color: var(--ink); }
 /* A second action next to the main one: same shape, quiet colour. */
-.btn-soft { background: var(--color-forest-soft); color: var(--color-forest); }
-.eyebrow { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; color: var(--color-sub); }
+.btn-soft { background: var(--accent); color: var(--on); }
+.eyebrow { font-size: 13px; line-height: 16px; font-weight: 700; letter-spacing: .02em; color: var(--sub); }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
+@keyframes riseIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.rise { animation: riseIn 450ms ease-out both; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
