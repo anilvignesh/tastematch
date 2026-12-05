@@ -36,7 +36,6 @@ export async function buildPassport(p: Page, { name = 'Anil', tasteTest = false,
   await p.getByLabel('Mobile number').fill('9876543210');
   await p.getByRole('button', { name: 'Send code' }).click();
   await p.getByLabel('4-digit code').fill('2894');
-  await p.getByRole('button', { name: 'Verify' }).click();
   await p.getByPlaceholder('Naomi').fill(name);
   await p.getByRole('button', { name: 'Next' }).click();
   if (tasteTest) {

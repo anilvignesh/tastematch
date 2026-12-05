@@ -38,6 +38,15 @@ export function PassportFlow({ onDone, onCancel }: { onDone: () => void; onCance
   const back: Partial<Record<Step, Step | 'cancel'>> = { phone: 'cancel', code: 'phone', name: account ? 'cancel' : 'code', sources: 'name', taste: 'sources', rules: 'sources' };
   const goBack = () => { const b = back[step]; if (b === 'cancel') onCancel?.(); else if (b) setStep(b); };
 
+  const sendCode = () => { if (validMobile(mobile)) setStep('code'); };
+  const verify = (c: string) => {
+    if (c.length !== 4) return;
+    if (c !== DEMO_CODE) { setCodeErr("That code didn't match. Try again."); setCode(''); return; }
+    login(mobile); setStep('name');
+  };
+  const nameNext = () => { if (name.trim()) setStep('sources'); };
+  const onEnter = (fn: () => void) => (e: React.KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); fn(); } };
+
   const finish = () => {
     const p = buildPassport({ name: name.trim(), orders, diet, allergies, heatMax: heat, sources: orders.length && sources.length ? sources : [] });
     savePassport(p);
@@ -57,20 +66,20 @@ export function PassportFlow({ onDone, onCancel }: { onDone: () => void; onCance
               <span className="mb-2 block text-[14px] font-semibold">Mobile number</span>
               <div className="flex h-14 items-center gap-2 rounded-2xl border border-transparent bg-card px-4 focus-within:border-forest">
                 <span className="text-sub">+91</span>
-                <input autoFocus inputMode="numeric" autoComplete="tel-national" maxLength={10} value={mobile} onChange={(e) => setMobile(e.target.value.replace(/\D/g, ''))} className="h-full flex-1 bg-transparent text-[18px] tracking-wider outline-none" placeholder="98765 43210" aria-label="Mobile number" />
+                <input autoFocus inputMode="numeric" enterKeyHint="go" onKeyDown={onEnter(sendCode)} autoComplete="tel-national" maxLength={10} value={mobile} onChange={(e) => setMobile(e.target.value.replace(/\D/g, ''))} className="h-full flex-1 bg-transparent text-[18px] tracking-wider outline-none" placeholder="98765 43210" aria-label="Mobile number" />
               </div>
             </label>
-            <Dock><button type="button" className="btn btn-primary w-full" disabled={!validMobile(mobile)} onClick={() => setStep('code')}>Send code</button></Dock>
+            <Dock><button type="button" className="btn btn-primary w-full" disabled={!validMobile(mobile)} onClick={sendCode}>Send code</button></Dock>
           </motion.section>
         )}
         {step === 'code' && (
           <motion.section key="code" {...pageAnim} className="flex flex-1 flex-col gap-6">
             <h1 className="font-display text-[28px] leading-[1.05]">Enter the code</h1>
             <p className="-mt-3 text-sub">Sent to +91 {mobile}. For this demo the code is <b className="text-ink">{DEMO_CODE}</b>.</p>
-            <input autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={4} value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '')); setCodeErr(''); }} aria-label="4-digit code" aria-invalid={!!codeErr} aria-describedby="code-err"
+            <input autoFocus inputMode="numeric" enterKeyHint="go" onKeyDown={onEnter(() => verify(code))} autoComplete="one-time-code" maxLength={4} value={code} onChange={(e) => { const c = e.target.value.replace(/\D/g, '').slice(0, 4); setCode(c); if (c.length === 4) verify(c); else if (c) setCodeErr(''); }} aria-label="4-digit code" aria-invalid={!!codeErr} aria-describedby="code-err"
               className="h-16 rounded-2xl border border-transparent bg-card text-center text-[26px] tracking-[.6em] outline-none focus:border-forest" />
             <p id="code-err" role="alert" className="-mt-3 min-h-5 text-[14px] text-chilli">{codeErr}</p>
-            <Dock><button type="button" className="btn btn-primary w-full" disabled={code.length !== 4} onClick={() => { if (code !== DEMO_CODE) { setCodeErr(`That code didn't match. Try ${DEMO_CODE}.`); return; } login(mobile); setStep('name'); }}>Verify</button></Dock>
+            <Dock><button type="button" className="btn btn-primary w-full" disabled={code.length !== 4} onClick={() => verify(code)}>Verify</button></Dock>
           </motion.section>
         )}
         {step === 'name' && (
@@ -78,9 +87,9 @@ export function PassportFlow({ onDone, onCancel }: { onDone: () => void; onCance
             <BaoSays>What should your friends see at the table?</BaoSays>
             <label className="block">
               <span className="mb-2 block text-[14px] font-semibold">Your first name</span>
-              <input autoFocus maxLength={20} value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" className="h-14 w-full rounded-2xl border border-transparent bg-card px-4 text-[18px] outline-none focus:border-forest" placeholder="Naomi" />
+              <input autoFocus maxLength={20} enterKeyHint="next" onKeyDown={onEnter(nameNext)} value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" className="h-14 w-full rounded-2xl border border-transparent bg-card px-4 text-[18px] outline-none focus:border-forest" placeholder="Naomi" />
             </label>
-            <Dock><button type="button" className="btn btn-primary w-full" disabled={!name.trim()} onClick={() => setStep('sources')}>Next</button></Dock>
+            <Dock><button type="button" className="btn btn-primary w-full" disabled={!name.trim()} onClick={nameNext}>Next</button></Dock>
           </motion.section>
         )}
         {step === 'sources' && (

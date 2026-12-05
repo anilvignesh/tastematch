@@ -20,11 +20,33 @@ test.describe('Food passport', () => {
     await p.getByLabel('Mobile number').fill('9876543210');
     await p.getByRole('button', { name: 'Send code' }).click();
     await p.getByLabel('4-digit code').fill('1111');
-    await p.getByRole('button', { name: 'Verify' }).click();
     await expect(p.getByRole('alert').filter({ hasText: 'match' })).toBeVisible();
+    await expect(p.getByRole('alert')).not.toContainText('2894');
+    await expect(p.getByLabel('4-digit code')).toBeVisible();
     await p.getByLabel('4-digit code').fill('2894');
-    await p.getByRole('button', { name: 'Verify' }).click();
     await expect(p.getByPlaceholder('Naomi')).toBeVisible();
+  });
+
+  test('the keyboard Go key sends the code, 4 digits verify on their own, Go moves past the name', async ({ phone }) => {
+    const p = await phone();
+    await p.goto('/');
+    await p.getByRole('button', { name: 'Build my passport' }).click();
+    await p.getByLabel('Mobile number').fill('9876543210');
+    await p.getByLabel('Mobile number').press('Enter');
+    await p.getByLabel('4-digit code').pressSequentially('2894');
+    await p.getByPlaceholder('Naomi').fill('Anil');
+    await p.getByPlaceholder('Naomi').press('Enter');
+    await expect(p.getByRole('button', { name: /No order history/ })).toBeVisible();
+  });
+
+  test('edge: Go on a short number does nothing', async ({ phone }) => {
+    const p = await phone();
+    await p.goto('/');
+    await p.getByRole('button', { name: 'Build my passport' }).click();
+    await p.getByLabel('Mobile number').fill('98765');
+    await p.getByLabel('Mobile number').press('Enter');
+    await expect(p.getByLabel('Mobile number')).toBeVisible();
+    await expect(p.getByLabel('4-digit code')).toHaveCount(0);
   });
 
   test('edge: no order history gives a 6-dish taste test instead', async ({ phone }) => {
@@ -42,7 +64,6 @@ test.describe('Food passport', () => {
     await p.getByLabel('Mobile number').fill('9876543210');
     await p.getByRole('button', { name: 'Send code' }).click();
     await p.getByLabel('4-digit code').fill('2894');
-    await p.getByRole('button', { name: 'Verify' }).click();
     await p.getByPlaceholder('Naomi').fill('Veena');
     await p.getByRole('button', { name: 'Next' }).click();
     await p.getByRole('button', { name: 'Build my passport' }).click();
