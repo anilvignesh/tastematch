@@ -1,3 +1,4 @@
+import { allergensFor } from '../../shared/match.ts';
 import confetti from 'canvas-confetti';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useState } from 'react';
@@ -115,9 +116,9 @@ export function PassportFlow({ onDone, onCancel }: { onDone: () => void; onCance
         {step === 'rules' && (
           <motion.section key="rules" {...pageAnim} className="flex flex-1 flex-col gap-6">
             <BaoSays mood="thinking">Last bit. These rules apply everywhere, every time.</BaoSays>
-            <Group label="I eat">{DIETS.map((d) => <Chip key={d} active={diet === d} onClick={() => setDiet(d)}>{d === 'Egg' ? 'Eggetarian' : d}</Chip>)}</Group>
+            <Group label="I eat">{DIETS.map((d) => <Chip key={d} active={diet === d} onClick={() => { setDiet(d); setAllergies((xs) => xs.filter((x) => allergensFor(d, ALLERGENS).includes(x))); }}>{d === 'Egg' ? 'Eggetarian' : d}</Chip>)}</Group>
             <Group label="Heat I enjoy">{HEAT.map((h, i) => <Chip key={h} active={heat === i} tone="chilli" onClick={() => setHeat(i)}>{h}</Chip>)}</Group>
-            <Group label="Hide dishes with">{ALLERGENS.map((a) => <Chip key={a} active={allergies.includes(a)} tone="chilli" onClick={() => setAllergies(allergies.includes(a) ? allergies.filter((x) => x !== a) : [...allergies, a])}>{a[0].toUpperCase() + a.slice(1)}</Chip>)}</Group>
+            <Group label="Hide dishes with">{allergensFor(diet, ALLERGENS).map((a) => <Chip key={a} active={allergies.includes(a)} tone="chilli" onClick={() => setAllergies(allergies.includes(a) ? allergies.filter((x) => x !== a) : [...allergies, a])}>{a[0].toUpperCase() + a.slice(1)}</Chip>)}</Group>
             <Dock><button type="button" className="btn btn-primary w-full" onClick={finish}>Show my passport</button></Dock>
           </motion.section>
         )}

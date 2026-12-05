@@ -138,6 +138,8 @@ export class Table {
   rate(by: string, dishId: number, value: 1 | 0 | -1): boolean {
     if (!this.has(by) || ![1, 0, -1].includes(value)) return false;
     if (!this.orders.some((o) => o.served && o.lines.some((l) => l.dishId === dishId))) return false;
+    const me = this.members.find((m) => m.id === by)!;
+    if (!canEat(me.passport, dish(dishId))) return false; // you can't rate what you couldn't eat
     (this.ratings[dishId] ??= {})[by] = value;
     this.version++;
     return true;

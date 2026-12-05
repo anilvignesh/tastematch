@@ -1,6 +1,7 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
 import { buildPassport, simulateOrders } from '../../shared/imports.ts';
+import { allergensFor } from '../../shared/match.ts';
 import { RESTAURANT } from '../../shared/menu.ts';
 import type { Allergen, DietChoice, Passport } from '../../shared/types.ts';
 import { loginGuest } from '../lib/account.ts';
@@ -48,8 +49,8 @@ export function GuestStart({ code, onFull, onPick }: { code: string; onFull: () 
       <div className="mt-4" role="group" aria-label="Food rules, optional">
         <span className="mb-1.5 block text-[14px] font-semibold">Any food rules? <span className="font-normal text-sub">(optional)</span></span>
         <div className="flex flex-wrap gap-2">
-          {(['Veg', 'Jain'] as const).map((d) => <Chip key={d} active={diet === d} tone="forest" onClick={() => setDiet(diet === d ? null : d)}>{d}</Chip>)}
-          {ALLERGENS.map((a) => <Chip key={a} active={allergies.includes(a)} tone="chilli" onClick={() => setAllergies(allergies.includes(a) ? allergies.filter((x) => x !== a) : [...allergies, a])}>No {a}</Chip>)}
+          {(['Veg', 'Jain'] as const).map((d) => <Chip key={d} active={diet === d} tone="forest" onClick={() => { const next = diet === d ? null : d; setDiet(next); setAllergies((xs) => xs.filter((x) => allergensFor(next ?? 'Non-veg', ALLERGENS).includes(x))); }}>{d}</Chip>)}
+          {allergensFor(diet ?? 'Non-veg', ALLERGENS).map((a) => <Chip key={a} active={allergies.includes(a)} tone="chilli" onClick={() => setAllergies(allergies.includes(a) ? allergies.filter((x) => x !== a) : [...allergies, a])}>No {a}</Chip>)}
         </div>
       </div>
       <p className="mt-4 text-[14px] font-semibold">Pick a vibe to join</p>

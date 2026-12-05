@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from 'react';
 import { dish } from '../../shared/menu.ts';
 import { hunger, type HungerBand } from '../../shared/hunger.ts';
 import { stillPicking } from '../../shared/picking.ts';
+import { canEat } from '../../shared/match.ts';
+import { passportOf } from './shared.tsx';
 import type { ClientMsg, TableView } from '../../shared/protocol.ts';
 import { REWARD_AT, earn, useAccount } from '../lib/account.ts';
 import { buzz } from '../lib/feedback.ts';
@@ -37,9 +39,11 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
     prevCount.current = view.orders.length;
   }, [view.orders]);
 
-  const ordered = [...new Set(view.orders.flatMap((o) => o.lines.map((l) => l.dishId)))];
+  const ordered = [...new Set(view.orders.flatMap((o) => o.lines.map((l) => l.dishId)))].filter((id) => { const me = view.members.find((m) => m.id === view.me); return !me || canEat(passportOf(me), dish(id)); });
   // "Did it match?" opens once the food is on the table: you can't rate what you haven't eaten.
-  const rateable = [...new Set(view.orders.filter((o) => o.served).flatMap((o) => o.lines.map((l) => l.dishId)))];
+  const mine = view.members.find((m) => m.id === view.me);
+  // Only dishes I could eat: a vegetarian doesn't rate the Butter Chicken.
+  const rateable = [...new Set(view.orders.filter((o) => o.served).flatMap((o) => o.lines.map((l) => l.dishId)))].filter((id) => !mine || canEat(passportOf(mine), dish(id)));
   const myRatings = (id: number) => (view.me ? view.ratings[id]?.[view.me] : undefined);
   const rate = (id: number, value: 1 | 0 | -1) => {
     const first = myRatings(id) === undefined;

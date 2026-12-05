@@ -1,5 +1,6 @@
 import { CATALOGUE, buildPassport, simulateOrders } from './imports.ts';
-import type { Course, Dish, Passport, Taste } from './types.ts';
+import { MENU } from './menu.ts';
+import type { Allergen, Course, DietChoice, Dish, Passport, Taste } from './types.ts';
 import { AXES } from './types.ts';
 
 /** Diet and allergy rules. A dish that fails is hidden, never just ranked low. */
@@ -9,6 +10,12 @@ export function canEat(p: Passport, d: Dish): boolean {
   if (p.diet === 'Veg') return d.diet === 'veg';
   if (p.diet === 'Egg') return d.diet !== 'nonveg';
   return true;
+}
+
+/** Allergens worth asking about for a diet: only those found in a dish that diet can eat. A vegetarian is never asked about shellfish. */
+export function allergensFor(diet: DietChoice, list: Allergen[], menu: Dish[] = MENU): Allergen[] {
+  const eats = menu.filter((d) => canEat({ diet, allergies: [] } as unknown as Passport, d));
+  return list.filter((a) => eats.some((d) => d.allergens.includes(a)));
 }
 
 /** How much of the dish's character this person enjoys, 0 to 1. A dish heavy on axes you don't like scores low. */

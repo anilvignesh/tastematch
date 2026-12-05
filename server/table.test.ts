@@ -70,6 +70,13 @@ describe('Table', () => {
     expect(t.allOrders()[0].served).toBe(true);
     expect(t.view(a).events.at(-1)!.text).toBe(`Order #${o.number} is on your table`);
   });
+  it('never lets someone rate a dish they cannot eat', () => {
+    const t = new Table();
+    const a = t.join(P('A'))!, v = t.join(P('V', { diet: 'Veg' }))!;
+    t.setCart(a, id('Butter Chicken'), 1); const o = t.send(a)!; t.seen(o.number); t.served(o.number);
+    expect(t.rate(v, id('Butter Chicken'), -1)).toBe(false);
+    expect(t.rate(a, id('Butter Chicken'), 1)).toBe(true);
+  });
   it('logs live moments: joins, adds (not removals), sends and seen, keeping the last 20', () => {
     const t = new Table();
     const a = t.join(P('Anil'))!;

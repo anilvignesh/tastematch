@@ -61,6 +61,7 @@ export function Lobby({ view, send, onMenu }: { view: TableView; send: (m: Clien
                   <span className="flex flex-col items-center gap-0.5 whitespace-nowrap" aria-label={`${m.diet}${m.allergies.length ? `, no ${m.allergies.join(', ')}` : ''}`}>
                     {m.diet === 'Veg' && <Emoji name="leafy_green" size={16} />}
                     {m.diet === 'Jain' && <span className="rounded-md bg-saffron-soft px-1 text-[10px] font-bold text-saffron">JAIN</span>}
+                    {m.diet === 'Egg' && <span className="rounded-md bg-forest-soft px-1 text-[10px] font-bold text-forest">NO MEAT</span>}
                     {m.allergies.length > 0 && <span className="rounded-md bg-chilli-soft px-1 text-[10px] font-bold text-chilli" title={`No ${m.allergies.join(', ')}`}>NO {m.allergies[0].toUpperCase()}{m.allergies.length > 1 ? ' +' + (m.allergies.length - 1) : ''}</span>}
                   </span>
                 </motion.li>

@@ -112,3 +112,13 @@ describe('shareReason', () => {
     expect(shareReason(d('Dal Makhani'), [people[0]], { a: 40 })).toBe('Suits your passport');
   });
 });
+
+import { allergensFor } from './match.ts';
+describe('allergensFor', () => {
+  it('only asks about allergens the diet can still meet', () => {
+    expect(allergensFor('Non-veg', ['nuts', 'shellfish', 'egg'])).toEqual(['nuts', 'shellfish', 'egg']);
+    expect(allergensFor('Egg', ['nuts', 'shellfish', 'egg'])).toEqual(['nuts', 'egg']);
+    expect(allergensFor('Veg', ['nuts', 'shellfish', 'egg'])).toEqual(['nuts']);
+    expect(allergensFor('Jain', ['nuts', 'shellfish', 'egg'])).toEqual(['nuts']);
+  });
+});

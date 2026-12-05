@@ -35,7 +35,7 @@ const ROWS: Row[] = [
   ['Mango Lassi', 'Drinks', 150, 'veg', true, ['dairy'], 0, [0, .8, .05, .2, 0, .8], ['mango', 'cardamom'], 2, 1, 5, 4.6, 74, ['Most ordered'], 'Thick yoghurt and Alphonso mango.', ['Thick and cold'], { sauce: '#F2B23A', garnish: '#F7EFD8', style: 'glass' }],
   ['Masala Chaas', 'Drinks', 90, 'veg', false, ['dairy'], 1, [.2, .05, .3, .5, 0, .3], ['cumin', 'mint', 'ginger'], 2, 1, 3, 4.3, 55, ['Light'], 'Spiced buttermilk with roasted cumin and mint.', ['Cools any curry'], { sauce: '#EFEAD8', garnish: '#4E8B3A', style: 'glass' }],
   ['Kokum Cooler', 'Drinks', 140, 'veg', true, [], 0, [.05, .5, 0, .8, 0, 0], ['kokum', 'black salt'], 2, 1, 3, 4.2, 42, ['Light'], 'Konkan kokum sherbet, sweet-sour and bright.', ['Refreshing'], { sauce: '#9E2A4E', garnish: '#7FB24B', style: 'glass' }],
-  ['Masala Whisky Sour', 'Drinks', 450, 'veg', false, ['egg'], 1, [.2, .4, 0, .7, .3, .1], ['whisky', 'lemon', 'garam masala'], 3, 1, 5, 4.4, 50, ['Contains alcohol'], 'Whisky, lemon, a pinch of garam masala, egg-white foam.', ['Smoky-spiced twist'], { sauce: '#D9902E', garnish: '#F7EFD8', style: 'glass' }],
+  ['Masala Whisky Sour', 'Drinks', 450, 'egg', false, ['egg'], 1, [.2, .4, 0, .7, .3, .1], ['whisky', 'lemon', 'garam masala'], 3, 1, 5, 4.4, 50, ['Contains alcohol'], 'Whisky, lemon, a pinch of garam masala, egg-white foam.', ['Smoky-spiced twist'], { sauce: '#D9902E', garnish: '#F7EFD8', style: 'glass' }],
   ['Spicy Guava Margarita', 'Drinks', 480, 'veg', true, [], 2, [.6, .4, 0, .8, 0, 0], ['guava', 'chilli salt', 'lime'], 3, 1, 5, 4.5, 57, ['Contains alcohol'], 'Tequila, pink guava, lime, chilli-salt rim.', ['Sweet heat'], { sauce: '#F07A7A', garnish: '#D23B2E', style: 'glass' }],
 ];
 
