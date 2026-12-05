@@ -30,6 +30,9 @@ describe('menu sanity', () => {
   it('wheat breads carry gluten', () => {
     expect(bad((d) => has(d.name, /naan|roti|paratha|kulcha|bhatura/) && !d.allergens.includes('gluten'))).toEqual([]);
   });
+  it('jain dishes have no alcohol, and no dishes that usually hold potato', () => {
+    expect(bad((d) => d.jain && has(d.name, /whisky|margarita|beer|wine|rum|gin|vodka|sangria|mojito|hara bhara|samosa|tikki|vada pav/))).toEqual([]);
+  });
   it('jain dishes are veg with no onion or garlic', () => {
     expect(bad((d) => d.jain && (d.diet !== 'veg' || d.aroma.some((a) => /onion|garlic/.test(a)) || has(d.name, /onion|garlic|potato|aloo/)))).toEqual([]);
   });
