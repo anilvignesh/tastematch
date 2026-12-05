@@ -20,6 +20,19 @@ test.describe('Order, kitchen and ratings', () => {
     await expect(p.getByRole('group', { name: /Hunger meter/ })).toHaveAttribute('aria-label', 'Hunger meter: Not enough');
   });
 
+  test('edge: a starter and naan for one is not Plenty, and asks for a curry', async ({ phone }) => {
+    const p = await phone();
+    await joinAsGuest(p, { vibe: 'Bring the heat' });
+    await tab(p, 'Menu');
+    const full = p.locator('section[aria-labelledby="full-h"]');
+    await full.getByRole('button', { name: 'Add Prawn Koliwada' }).click();
+    await full.getByRole('button', { name: 'Add Butter Naan' }).click();
+    await tab(p, 'Order');
+    const meter = p.getByRole('group', { name: /Hunger meter/ });
+    await expect(meter).toHaveAttribute('aria-label', 'Hunger meter: About right');
+    await expect(meter).toContainText('Naan and rice need a curry');
+  });
+
   test('the hunger meter moves from Not enough to Plenty', async ({ phone }) => {
     const p = await phone();
     await joinAsGuest(p);

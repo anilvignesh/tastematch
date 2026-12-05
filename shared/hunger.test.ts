@@ -7,12 +7,14 @@ const line = (name: string, qty = 1) => ({ dishId: dishByName(name)!.id, qty });
 describe('hunger meter', () => {
   // A portion = one person's share of a full meal. Mains and biryani count fully (serves × qty).
   // Starters, plain rice and breads are half a portion per serving; desserts and drinks count 0.
+  // Breads and plain rice count only when the order has a main to eat them with.
   // Bands: under 0.8 per person Not enough, 0.8 to 1.3 About right, over 1.3 Plenty.
   const cases: [string, number, ReturnType<typeof line>[], number, string, number][] = [
     ['nothing yet', 3, [], 0, 'Not enough', 3],
     ['one curry for 3', 3, [line('Dal Makhani')], 0.67, 'Not enough', 1],
-    // The reported case: 2 × 0.5 + 1 × 0.5 = 1.5 portions for 3 people.
-    ['a starter and one naan for 3', 3, [line('Prawn Koliwada'), line('Garlic Naan')], 0.5, 'Not enough', 2],
+    // Naan with no curry has nothing to go with: a serves-2 starter (1 portion) + naan (0) for 3.
+    ['a starter and one naan for 3', 3, [line('Prawn Koliwada'), line('Garlic Naan')], 0.33, 'Not enough', 2],
+    ['a starter and naan for 1 is not plenty', 1, [line('Prawn Koliwada'), line('Butter Naan')], 1, 'About right', 0],
     ['curry and 2 naan for 3', 3, [line('Dal Makhani'), line('Butter Naan', 2)], 1, 'About right', 0],
     ['two curries and 4 naan for 3', 3, [line('Dal Makhani'), line('Butter Chicken'), line('Butter Naan', 4)], 2, 'Plenty', 0],
     ['biryani is a full meal', 2, [line('Chicken Dum Biryani')], 1, 'About right', 0],
@@ -24,6 +26,11 @@ describe('hunger meter', () => {
     expect(Math.round(h.ratio * 100) / 100).toBe(ratio);
     expect(h.band).toBe(band);
     expect(h.morePortions).toBe(more);
+  });
+  it('flags bread or rice with no curry to go with', () => {
+    expect(hunger([line('Prawn Koliwada'), line('Butter Naan')], 1).needsCurry).toBe(true);
+    expect(hunger([line('Dal Makhani'), line('Butter Naan')], 1).needsCurry).toBe(false);
+    expect(hunger([line('Chicken Dum Biryani')], 1).needsCurry).toBe(false);
   });
   it('no people gives zero, not a crash', () => {
     expect(hunger([line('Dal Makhani')], 0)).toMatchObject({ ratio: 0, band: 'Not enough', morePortions: 0 });

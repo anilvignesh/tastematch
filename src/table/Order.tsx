@@ -177,7 +177,8 @@ function HungerMeter({ lines, people }: { lines: { dishId: number; qty: number }
   const col = BAND_COLOUR[h.band];
   const hint = h.band === 'Not enough'
     ? `Add about ${h.morePortions} more ${h.morePortions === 1 ? 'portion' : 'portions'}. A curry fills 2. Starters and naan are sides.`
-    : h.band === 'About right' ? `Looks right for ${people}.` : `Plenty for ${people}. You could skip one.`;
+    : h.band === 'About right' ? `Looks right for ${people}.` : `Plenty for ${people}. You could skip one.`
+  const shown = h.needsCurry ? `Naan and rice need a curry. ${h.band === 'Not enough' ? 'Add a main.' : 'Add a main to go with them.'}` : hint;
   return (
     <div className="mt-4 flex items-center gap-3 rounded-[22px] bg-card p-3" role="group" aria-label={`Hunger meter: ${h.band}`}>
       <Bao mood={h.band === 'Not enough' ? 'hungry' : 'happy'} tummy={Math.min(1, h.ratio / 1.3)} size={64} label="Bao's tummy" />
@@ -189,7 +190,7 @@ function HungerMeter({ lines, people }: { lines: { dishId: number; qty: number }
         <div className="h-3 overflow-hidden rounded-full bg-line">
           <motion.div className="h-full rounded-full" initial={false} animate={{ width: `${Math.min(100, (h.ratio / 1.6) * 100)}%`, backgroundColor: col }} transition={{ type: 'spring', stiffness: 120, damping: 16 }} />
         </div>
-        <p className="text-[13px] leading-snug text-sub">{hint}</p>
+        <p className="text-[13px] leading-snug text-sub">{shown}</p>
       </div>
     </div>
   );
