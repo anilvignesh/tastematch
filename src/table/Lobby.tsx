@@ -58,10 +58,10 @@ export function Lobby({ view, send, onMenu }: { view: TableView; send: (m: Clien
                     {removable && <button type="button" onClick={() => send({ t: 'remove', memberId: m.id })} aria-label={`Remove ${m.name}`} className="absolute -right-2 -top-2 grid h-7 w-7 place-items-center rounded-full bg-line text-[14px] font-bold">×</button>}
                   </div>
                   <span className="max-w-full truncate text-[14px] font-semibold">{m.id === view.me ? 'You' : m.name}</span>
-                  <span className="flex gap-1" aria-label={`${m.diet}${m.allergies.length ? `, no ${m.allergies.join(', ')}` : ''}`}>
-                    {(m.diet === 'Veg' || m.diet === 'Jain') && <Emoji name="leafy_green" size={18} />}
+                  <span className="flex flex-col items-center gap-0.5 whitespace-nowrap" aria-label={`${m.diet}${m.allergies.length ? `, no ${m.allergies.join(', ')}` : ''}`}>
+                    {m.diet === 'Veg' && <Emoji name="leafy_green" size={16} />}
                     {m.diet === 'Jain' && <span className="rounded-md bg-saffron-soft px-1 text-[10px] font-bold text-saffron">JAIN</span>}
-                    {m.allergies.length > 0 && <span className="rounded-md bg-chilli-soft px-1 text-[10px] font-bold text-chilli">NO {m.allergies[0].toUpperCase()}</span>}
+                    {m.allergies.length > 0 && <span className="rounded-md bg-chilli-soft px-1 text-[10px] font-bold text-chilli" title={`No ${m.allergies.join(', ')}`}>NO {m.allergies[0].toUpperCase()}{m.allergies.length > 1 ? ' +' + (m.allergies.length - 1) : ''}</span>}
                   </span>
                 </motion.li>
               );
@@ -96,7 +96,7 @@ export function Lobby({ view, send, onMenu }: { view: TableView; send: (m: Clien
         <section aria-label="Table taste" className="relative overflow-hidden rounded-[28px] bg-card p-4">
           <AnimatePresence>
             {arrival && (
-              <motion.div key={arrival.id} initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} className="absolute inset-x-4 top-4 z-10 flex items-center gap-2 rounded-full bg-ink px-3 py-2 text-[14px] font-semibold text-paper shadow-lg" role="status">
+              <motion.div key={arrival.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 16 }} className="absolute inset-x-4 bottom-4 z-10 flex items-center gap-2 rounded-full bg-ink px-3 py-2 text-[14px] font-semibold text-paper shadow-lg" role="status">
                 <Avatar name={arrival.name} color={colorOf(view.members, arrival.id)} size={24} />{arrival.name}'s taste landed
               </motion.div>
             )}

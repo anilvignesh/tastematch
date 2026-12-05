@@ -109,7 +109,7 @@ function TurnView({ member, turnNo, total, sample, onCaptured, onClose }: { memb
             <span className="ml-3 text-[13px] tabular-nums text-card/70">0:{String(l.seconds).padStart(2, '0')}</span>
           </div>
         )}
-        {l.simulated && <p className="mt-2 text-center text-[12px] text-card/60">Mic unavailable here, so Bao is playing a sample request.</p>}
+        {l.simulated && <p className="mt-2 text-center text-[13px] font-semibold text-paper/80">Mic unavailable here, so Bao is playing a sample request.</p>}
       </div>
 
       {typing && phase === 'ready' && (

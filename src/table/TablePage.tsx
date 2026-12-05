@@ -64,7 +64,7 @@ export function TablePage({ code }: { code: string }) {
     return (
       <Screen>
         <div className="flex flex-col gap-5">
-          <div className="flex items-center gap-3"><Bao size={64} mood="happy" /><div><div className="eyebrow">Table {view.code}</div><h1 className="font-display text-[30px] leading-[1.02]">{RESTAURANT.name}</h1></div></div>
+          <div className="flex items-center gap-3"><Bao size={64} mood="happy" /><div><div className="eyebrow">Table {view.code}</div><h1 className="font-display text-[26px] leading-[1.02] whitespace-nowrap">{RESTAURANT.name}</h1></div></div>
           {view.members.length > 0 && (
             <div className="flex items-center gap-2 text-[14px] text-sub">
               <div className="flex -space-x-2">{view.members.map((m) => <Avatar key={m.id} name={m.name} color={colorOf(view.members, m.id)} size={28} />)}</div>

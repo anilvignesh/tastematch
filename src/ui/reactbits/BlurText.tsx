@@ -1,7 +1,7 @@
 // From React Bits (https://github.com/DavidHDev/react-bits), MIT + Commons Clause. Not sold.
 'use client';
 
-import { motion, MotionConfig, type Easing, type MotionStyle, type Transition } from 'motion/react';
+import { motion, MotionConfig, useReducedMotion, type Easing, type MotionStyle, type Transition } from 'motion/react';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 type Snapshot = Record<string, string | number>;
@@ -237,7 +237,8 @@ const BlurText = ({
   focusOnHover = false
 }: BlurTextProps) => {
   const ref = useRef<HTMLParagraphElement>(null);
-  const [phase, setPhase] = useState<Phase>(() => startPhase(trigger));
+  const reduce = useReducedMotion();
+  const [phase, setPhase] = useState<Phase>(() => (reduce ? 'rest' : startPhase(trigger)));
   const firstPhase = useRef(phase).current;
   const [focusWord, setFocusWord] = useState(-1);
   const settledRef = useRef(phase === 'rest');
