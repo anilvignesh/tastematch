@@ -22,10 +22,30 @@ const server = http.createServer((req, res) => {
   try { serve(req, res); } catch (e) { console.error('request failed', e); if (!res.headersSent) res.writeHead(400, SECURITY); res.end(); }
 });
 
+// Phones report their crashes here; they land in the server log as [client-error]. No personal data is sent.
+const errorBudget = new Map<string, { n: number; at: number }>();
+function clientError(req: http.IncomingMessage, res: http.ServerResponse) {
+  const ip = String(req.headers['x-forwarded-for'] ?? req.socket.remoteAddress ?? '').split(',')[0];
+  const now = Date.now(), b = errorBudget.get(ip);
+  const ok = !b || now - b.at > 60_000 ? (errorBudget.set(ip, { n: 1, at: now }), true) : ++b.n <= 20;
+  let body = '';
+  req.on('data', (c: Buffer) => { if (body.length < 4000) body += c.toString(); });
+  req.on('end', () => {
+    if (ok) {
+      try {
+        const e = JSON.parse(body) as { message?: string; stack?: string; page?: string; ua?: string };
+        console.error('[client-error]', JSON.stringify({ message: String(e.message ?? '').slice(0, 300), page: String(e.page ?? '').slice(0, 100), ua: String(e.ua ?? '').slice(0, 160), stack: String(e.stack ?? '').slice(0, 1500) }));
+      } catch { /* not JSON: ignore */ }
+    }
+    res.writeHead(204); res.end();
+  });
+}
+
 function serve(req: http.IncomingMessage, res: http.ServerResponse) {
   for (const [k, v] of Object.entries(SECURITY)) res.setHeader(k, v);
   const url = new URL(req.url ?? '/', 'http://x');
   if (url.pathname === '/health') { res.end('ok'); return; }
+  if (url.pathname === '/api/error' && req.method === 'POST') { clientError(req, res); return; }
   // /t or /t/anything-not-a-code opens a fresh table. A real code stays.
   const p = url.pathname.replace(/\/$/, '');
   if (p === '/t' || p.startsWith('/t/')) {
