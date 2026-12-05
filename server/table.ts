@@ -115,7 +115,7 @@ export class Table {
   send(by: string): OrderView | null {
     if (!this.has(by) || this.cart.size === 0) return null;
     const lines = [...this.cart].map(([dishId, l]) => ({ dishId, qty: l.qty }));
-    const order: OrderView = { number: this.nextOrder(), lines, total: lines.reduce((s, l) => s + dish(l.dishId).price * l.qty, 0), sentAt: this.now(), seen: false };
+    const order: OrderView = { number: this.nextOrder(), lines, total: lines.reduce((s, l) => s + dish(l.dishId).price * l.qty, 0), sentAt: this.now(), seen: false, served: false };
     this.orders.push(order);
     this.log('send', by, `${this.nameOf(by)} sent order #${order.number} to the kitchen`);
     this.cart.clear();
@@ -128,10 +128,16 @@ export class Table {
     if (o && !o.seen) { o.seen = true; this.log('seen', 'kitchen', `The kitchen is cooking order #${number}`); this.version++; }
   }
 
-  /** "Did it match?" Only dishes this table ordered can be rated. */
+  /** Food is on the table. Only after the kitchen has seen the order. */
+  served(number: number) {
+    const o = this.orders.find((x) => x.number === number);
+    if (o && o.seen && !o.served) { o.served = true; this.log('served', 'kitchen', `Order #${number} is on your table`); this.version++; }
+  }
+
+  /** "Did it match?" Only dishes that reached the table can be rated: you can't judge food you haven't eaten. */
   rate(by: string, dishId: number, value: 1 | 0 | -1): boolean {
     if (!this.has(by) || ![1, 0, -1].includes(value)) return false;
-    if (!this.orders.some((o) => o.lines.some((l) => l.dishId === dishId))) return false;
+    if (!this.orders.some((o) => o.served && o.lines.some((l) => l.dishId === dishId))) return false;
     (this.ratings[dishId] ??= {})[by] = value;
     this.version++;
     return true;

@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { dish } from '../../shared/menu.ts';
 import { hunger, type HungerBand } from '../../shared/hunger.ts';
+import { stillPicking } from '../../shared/picking.ts';
 import type { ClientMsg, TableView } from '../../shared/protocol.ts';
 import { REWARD_AT, earn, useAccount } from '../lib/account.ts';
 import { buzz } from '../lib/feedback.ts';
@@ -22,6 +23,10 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
   const [justSent, setJustSent] = useState<number | null>(null);
   const prevCount = useRef(view.orders.length);
   const [cartList] = useAutoAnimate();
+  const picking = stillPicking(view.members, view.cart, view.me);
+  const [confirmSend, setConfirmSend] = useState(false);
+  const pickingKey = picking.map((m) => m.id).join();
+  useEffect(() => { setConfirmSend(false); }, [pickingKey]);
   const braveIds = new Set(view.menu.people.find((p) => p.name === view.me)?.newForYou ? [view.menu.people.find((p) => p.name === view.me)!.newForYou!.dish.id] : []);
 
   useEffect(() => {
@@ -33,8 +38,8 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
   }, [view.orders]);
 
   const ordered = [...new Set(view.orders.flatMap((o) => o.lines.map((l) => l.dishId)))];
-  // "Did it match?" opens once the kitchen has the order, not the second it is sent.
-  const rateable = [...new Set(view.orders.filter((o) => o.seen).flatMap((o) => o.lines.map((l) => l.dishId)))];
+  // "Did it match?" opens once the food is on the table: you can't rate what you haven't eaten.
+  const rateable = [...new Set(view.orders.filter((o) => o.served).flatMap((o) => o.lines.map((l) => l.dishId)))];
   const myRatings = (id: number) => (view.me ? view.ratings[id]?.[view.me] : undefined);
   const rate = (id: number, value: 1 | 0 | -1) => {
     const first = myRatings(id) === undefined;
@@ -102,8 +107,8 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
           <ul className="mt-2 space-y-2">
             {view.orders.map((o) => (
               <li key={o.number} className="flex items-center justify-between text-[15px]">
-                <span className="flex items-center gap-2 font-display text-[18px]">{o.seen ? <Cooking size={52} /> : <span className="grid h-[52px] w-[52px] place-items-center"><span className="h-3 w-3 animate-ping rounded-full bg-forest" /></span>}#{o.number}</span>
-                <span className={`rounded-full px-3 py-1.5 text-[14px] font-bold ${o.seen ? 'bg-saffron-soft text-saffron' : 'bg-forest-soft text-forest'}`}>{o.seen ? 'Cooking' : 'Sent'}</span>
+                <span className="flex items-center gap-2 font-display text-[18px]">{o.served ? <span className="grid h-[52px] w-[52px] place-items-center"><Emoji name="fork_and_knife_with_plate" size={32} /></span> : o.seen ? <Cooking size={52} /> : <span className="grid h-[52px] w-[52px] place-items-center"><span className="h-3 w-3 animate-ping rounded-full bg-forest" /></span>}#{o.number}</span>
+                <span className={`rounded-full px-3 py-1.5 text-[14px] font-bold ${o.served ? 'bg-saffron-soft text-saffron' : o.seen ? 'bg-chilli-soft text-chilli' : 'bg-forest-soft text-forest'}`}>{o.served ? 'Served' : o.seen ? 'Cooking' : 'Sent'}</span>
               </li>
             ))}
           </ul>
@@ -112,7 +117,7 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
 
       {waiting && (
         <div className="flex items-center gap-3 rounded-[24px] border border-dashed border-line p-4 text-[14px] text-sub">
-          <Bao mood="thinking" size={48} />Rate it once the kitchen starts.
+          <Bao mood="thinking" size={48} />Rate it once the food is on your table.
         </div>
       )}
       {rateable.length > 0 && (
@@ -155,7 +160,7 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
       )}
 
 
-      {view.cart.length > 0 && <Dock><StarBorder as="button" color="#FFF6EA" backgroundColor="#FFB020" textColor="#120E0C" radius={20} thickness={2} className="btn w-full font-display text-[19px] shadow-[0_6px_0_#B97700]" disabled={!view.me} onClick={() => { buzz('success'); send({ t: 'send' }); }}>Send to kitchen · {rupees(view.total)}</StarBorder></Dock>}
+      {view.cart.length > 0 && <Dock>{confirmSend && picking.length > 0 && <p role="status" className="mb-2 text-center text-[14px] font-semibold text-ink">{names(picking.map((m) => m.name))} {picking.length === 1 ? "hasn't" : "haven't"} added anything yet.</p>}<StarBorder as="button" color="#FFF6EA" backgroundColor="#FFB020" textColor="#120E0C" radius={20} thickness={2} className="btn w-full font-display text-[19px] shadow-[0_6px_0_#B97700]" disabled={!view.me} onClick={() => { if (picking.length && !confirmSend) { buzz(); setConfirmSend(true); return; } buzz('success'); send({ t: 'send' }); }}>{confirmSend && picking.length ? `Send anyway · ${rupees(view.total)}` : `Send to kitchen · ${rupees(view.total)}`}</StarBorder></Dock>}
     </div>
   );
 }
@@ -184,4 +189,11 @@ function HungerMeter({ lines, people }: { lines: { dishId: number; qty: number }
       </div>
     </div>
   );
+}
+
+/** "Meera", "Meera and Kabir", "Meera, Kabir and 2 more". */
+function names(list: string[]): string {
+  if (list.length <= 1) return list[0] ?? '';
+  if (list.length === 2) return `${list[0]} and ${list[1]}`;
+  return `${list[0]}, ${list[1]} and ${list.length - 2} more`;
 }

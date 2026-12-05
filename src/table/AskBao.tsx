@@ -12,10 +12,12 @@ import { Avatar, colorOf, passportOf } from './shared.tsx';
 
 interface Turn { member: MemberView; text: string; wish: Wish; pick?: { dish: Dish; score: number; why: string } }
 
-/** Ask Bao: one voice feature for everyone. Alone, or the table takes turns on one phone. */
+/** Ask Bao: one voice feature for everyone. Alone, or with friends who have no phone, taking turns. */
 export function AskBao({ view, send, onClose }: { view: TableView; send: (m: ClientMsg) => void; onClose: () => void }) {
   const me = view.members.find((m) => m.id === view.me)!;
-  const [order, setOrder] = useState<MemberView[] | null>(view.members.length > 1 ? null : [me]);
+  // People on their own phone ask Bao themselves. Only friends I added (no phone) take a turn on mine.
+  const noPhone = view.members.filter((m) => m.friendOf === me.id);
+  const [order, setOrder] = useState<MemberView[] | null>(noPhone.length ? null : [me]);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [handoff, setHandoff] = useState(false);
   const idx = turns.length;
@@ -28,9 +30,9 @@ export function AskBao({ view, send, onClose }: { view: TableView; send: (m: Cli
         <h1 className="text-center font-display text-[30px] leading-tight">Who's asking?</h1>
         <div className="mt-2 grid w-full gap-3">
           <button type="button" className="btn btn-ghost w-full" onClick={() => setOrder([me])}>Just me</button>
-          <button type="button" className="btn btn-primary w-full" onClick={() => setOrder([me, ...view.members.filter((m) => m.id !== me.id)])}>The whole table ({view.members.length}), taking turns</button>
+          <button type="button" className="btn btn-primary w-full" onClick={() => setOrder([me, ...noPhone])}>Me + {noPhone.length === 1 ? noPhone[0].name : `${noPhone.length} friends`}, taking turns</button>
         </div>
-        <p className="text-center text-[13px] text-sub">One phone, a noisy room: taking turns ties each wish to the right person.</p>
+        <p className="text-center text-[13px] text-sub">For friends without their own phone. Everyone else can ask Bao on theirs.</p>
       </Shell>
     );
   }

@@ -111,6 +111,12 @@ export function Lobby({ view, send, onMenu }: { view: TableView; send: (m: Clien
           <motion.div className="flex justify-center" animate={arrival ? { scale: [1, 1.05, 1] } : {}} transition={{ duration: 0.8, delay: 0.3 }}><Radar layers={view.members.map((m) => ({ taste: m.dna, name: m.name, color: colorOf(view.members, m.id) }))} size={290} /></motion.div>
         </section>
       )}
+      {view.me && (
+        <button type="button" className="min-h-11 w-full text-[14px] font-semibold text-sub underline underline-offset-4"
+          onClick={() => { send({ t: 'remove', memberId: view.me! }); location.assign('/'); }}>
+          Leave this table{view.members.some((m) => m.friendOf === view.me) ? ' (your demo friends leave too)' : ''}
+        </button>
+      )}
       <Dock><button type="button" className="btn btn-primary w-full" onClick={onMenu}>Show our menu →</button></Dock>
     </div>
   );

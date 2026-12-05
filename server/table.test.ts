@@ -56,9 +56,19 @@ describe('Table', () => {
     const a = t.join(P('A'))!;
     t.setCart(a, id('Butter Naan'), 3); t.setCart(a, id('Dal Makhani'), 1);
     const o = t.send(a)!;
-    expect(o).toMatchObject({ number: 101, total: 80 * 3 + 380, sentAt: 1000, seen: false });
+    expect(o).toMatchObject({ number: 101, total: 80 * 3 + 380, sentAt: 1000, seen: false, served: false });
     expect(t.view(a).cart).toEqual([]);
     expect(t.send(a)).toBeNull();
+  });
+  it('serves only after the kitchen has seen it, and logs it', () => {
+    const t = new Table();
+    const a = t.join(P('Anil'))!;
+    t.setCart(a, id('Butter Naan'), 1); const o = t.send(a)!;
+    t.served(o.number);
+    expect(t.allOrders()[0].served).toBe(false);
+    t.seen(o.number); t.served(o.number);
+    expect(t.allOrders()[0].served).toBe(true);
+    expect(t.view(a).events.at(-1)!.text).toBe(`Order #${o.number} is on your table`);
   });
   it('logs live moments: joins, adds (not removals), sends and seen, keeping the last 20', () => {
     const t = new Table();
@@ -71,11 +81,15 @@ describe('Table', () => {
     for (let i = 0; i < 30; i++) t.setCart(a, id('Butter Naan'), i + 1);
     expect(t.view(a).events).toHaveLength(20);
   });
-  it('rates only ordered dishes', () => {
+  it('rates only dishes that were served', () => {
     const t = new Table();
     const a = t.join(P('A'))!;
     expect(t.rate(a, id('Butter Naan'), 1)).toBe(false);
-    t.setCart(a, id('Butter Naan'), 1); t.send(a);
+    t.setCart(a, id('Butter Naan'), 1); const o = t.send(a)!;
+    expect(t.rate(a, id('Butter Naan'), 1)).toBe(false); // sent, not eaten
+    t.seen(o.number);
+    expect(t.rate(a, id('Butter Naan'), 1)).toBe(false); // cooking, not eaten
+    t.served(o.number);
     expect(t.rate(a, id('Butter Naan'), 1)).toBe(true);
     expect(t.view(a).ratings[id('Butter Naan')]).toEqual({ [a]: 1 });
   });

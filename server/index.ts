@@ -107,6 +107,11 @@ wss.on('connection', (ws, req) => {
       const t = rooms.get(m.code); if (!t) return;
       t.seen(Number(m.number)); flush(m.code); return;
     }
+    if (m.t === 'served') {
+      if (!c.staff || typeof m.code !== 'string') return;
+      const t = rooms.get(m.code); if (!t) return;
+      t.served(Number(m.number)); flush(m.code); return;
+    }
     if (m.t === 'hb') { send(c, { t: 'hb' }); return; }
     if (!c.code) return;
     const t = rooms.get(c.code);

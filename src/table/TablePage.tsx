@@ -89,7 +89,7 @@ export function TablePage({ code }: { code: string }) {
   const unseen = view.orders.some((o) => !o.seen);
   const [mood, line]: [BaoMood, string] = asking ? ['listening', 'Tell me what you feel like eating'] :
     step === 3 ? ['happy', 'Tummy full. Your passport just got smarter.'] :
-    step === 2 ? (unseen ? ['eating', 'Order sent. Waiting for the kitchen…'] : ['happy', 'Kitchen is cooking. Tell me how it was after.']) :
+    step === 2 ? (unseen ? ['eating', 'Order sent. Waiting for the kitchen…'] : (view.orders.some((o) => o.served) ? ['happy', 'Food is here! Tell me how it was.'] : ['happy', 'Kitchen is cooking. Rate it once it lands.'])) :
     step === 1 ? ['happy', `${cartCount} in the order so far. Looking good.`] :
     tab === 'menu' ? ['idle', n > 1 ? `Sorted for all ${n} of you. Swipe right to add.` : 'Sorted for you. Swipe right to add.'] :
     n > 1 ? ['happy', `${n} passports in. I know what you'll all love.`] : ['hungry', 'Invite your table, or start with the menu.'];

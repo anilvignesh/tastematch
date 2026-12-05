@@ -92,7 +92,9 @@ export function Staff() {
                       <div key={o.number} className="mt-3 rounded-2xl bg-paper p-3">
                         <div className="flex items-center justify-between">
                           <span className="font-semibold">Order #{o.number} · {rupees(o.total)} <span className="font-normal text-sub">· {ago(o.sentAt)}</span></span>
-                          {o.seen ? <span className="flex items-center gap-1 text-[13px] font-semibold text-forest"><Cooking size={32} />Cooking</span> : <button type="button" onClick={() => send({ t: 'seen', code: t.code, number: o.number })} className="btn btn-primary min-h-10 px-4 text-[14px]">Mark seen</button>}
+                          {o.served ? <span className="text-[13px] font-semibold text-saffron">Served</span>
+                            : o.seen ? <span className="flex items-center gap-2"><span className="flex items-center gap-1 text-[13px] font-semibold text-forest"><Cooking size={32} />Cooking</span><button type="button" onClick={() => send({ t: 'served', code: t.code, number: o.number })} className="btn min-h-10 rounded-[14px] border-2 border-forest px-3 text-[14px] font-semibold text-forest">Mark served</button></span>
+                            : <button type="button" onClick={() => send({ t: 'seen', code: t.code, number: o.number })} className="btn btn-primary min-h-10 px-4 text-[14px]">Mark seen</button>}
                         </div>
                         <ul className="mt-1 columns-2 text-[14px] text-sub">{o.lines.map((l) => <li key={l.dishId}>{l.qty} × {dish(l.dishId).name}</li>)}</ul>
                       </div>

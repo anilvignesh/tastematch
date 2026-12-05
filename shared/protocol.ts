@@ -6,8 +6,8 @@ export interface MemberView {
   heatMax: number; explorer: number; favourites: string[]; online: boolean; friendOf?: string;
 }
 export interface CartLine { dishId: number; qty: number; by: string[] }
-export interface OrderView { number: number; lines: { dishId: number; qty: number }[]; total: number; sentAt: number; seen: boolean }
-export interface TableEvent { id: number; kind: 'join' | 'add' | 'send' | 'seen'; who: string; text: string; at: number }
+export interface OrderView { number: number; lines: { dishId: number; qty: number }[]; total: number; sentAt: number; seen: boolean; served: boolean }
+export interface TableEvent { id: number; kind: 'join' | 'add' | 'send' | 'seen' | 'served'; who: string; text: string; at: number }
 export interface TableView {
   code: string; me: string | null; members: MemberView[]; menu: TableMenu; cart: CartLine[]; total: number;
   orders: OrderView[]; ratings: Record<number, Record<string, 1 | 0 | -1>>;
@@ -37,6 +37,7 @@ export type ClientMsg =
   | { t: 'rate'; dishId: number; value: 1 | 0 | -1 }
   | { t: 'staff' }
   | { t: 'seen'; code: string; number: number }
+  | { t: 'served'; code: string; number: number }
   | { t: 'hb' };
 
 export type ServerMsg =
