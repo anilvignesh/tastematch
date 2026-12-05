@@ -13,7 +13,8 @@ import { Avatar, colorOf, passportOf } from './shared.tsx';
 interface Turn { member: MemberView; text: string; wish: Wish; pick?: { dish: Dish; score: number; why: string } }
 
 /** Ask Bao: one voice feature for everyone. Alone, or with friends who have no phone, taking turns. */
-export function AskBao({ view, send, onClose }: { view: TableView; send: (m: ClientMsg) => void; onClose: () => void }) {
+/** onClose(added): added = dishes went into the order (show the Order tab); otherwise go back to the menu. */
+export function AskBao({ view, send, onClose }: { view: TableView; send: (m: ClientMsg) => void; onClose: (added?: boolean) => void }) {
   const me = view.members.find((m) => m.id === view.me)!;
   // People on their own phone ask Bao themselves. Only friends I added (no phone) take a turn on mine.
   const noPhone = view.members.filter((m) => m.friendOf === me.id);
@@ -25,7 +26,7 @@ export function AskBao({ view, send, onClose }: { view: TableView; send: (m: Cli
 
   if (!order) {
     return (
-      <Shell onClose={onClose}>
+      <Shell onClose={() => onClose()}>
         <Bao mood="idle" size={120} />
         <h1 className="text-center font-display text-[30px] leading-tight">Who's asking?</h1>
         <div className="mt-2 grid w-full gap-3">
@@ -40,7 +41,7 @@ export function AskBao({ view, send, onClose }: { view: TableView; send: (m: Cli
   if (handoff) {
     const next = order[idx];
     return (
-      <Shell onClose={onClose}>
+      <Shell onClose={() => onClose()}>
         <Avatar name={next.name} color={colorOf(view.members, next.id)} size={88} />
         <h1 className="text-center font-display text-[32px] leading-tight">Pass the phone to {next.name}</h1>
         <p className="text-center text-sub">The last wish stays secret until the reveal.</p>
@@ -49,7 +50,7 @@ export function AskBao({ view, send, onClose }: { view: TableView; send: (m: Cli
     );
   }
   return (
-    <TurnView key={order[idx].id} member={order[idx]} turnNo={idx + 1} total={order.length} onClose={onClose}
+    <TurnView key={order[idx].id} member={order[idx]} turnNo={idx + 1} total={order.length} onClose={() => onClose()}
       sample={SAMPLE_WISHES[idx % SAMPLE_WISHES.length]}
       onCaptured={(text, wish) => {
         const pick = rankForWish(passportOf(order[idx]), wish, MENU)[0];
@@ -144,14 +145,14 @@ function TurnView({ member, turnNo, total, sample, onCaptured, onClose }: { memb
   );
 }
 
-function Reveal({ view, turns, send, onClose }: { view: TableView; turns: Turn[]; send: (m: ClientMsg) => void; onClose: () => void }) {
+function Reveal({ view, turns, send, onClose }: { view: TableView; turns: Turn[]; send: (m: ClientMsg) => void; onClose: (added?: boolean) => void }) {
   const picks = turns.filter((t) => t.pick);
   const total = picks.reduce((s, t) => s + t.pick!.dish.price, 0);
   const addAll = () => {
     const qty = new Map<number, number>();
     for (const t of picks) qty.set(t.pick!.dish.id, (qty.get(t.pick!.dish.id) ?? 0) + 1);
     for (const [id, q] of qty) send({ t: 'cart', dishId: id, qty: (view.cart.find((l) => l.dishId === id)?.qty ?? 0) + q });
-    onClose();
+    onClose(true);
   };
   return (
     <div className="flex flex-col gap-4">
@@ -169,7 +170,7 @@ function Reveal({ view, turns, send, onClose }: { view: TableView; turns: Turn[]
         </motion.div>
       ))}
       <Dock>
-        {picks.length > 0 ? <button type="button" className="btn btn-primary w-full" onClick={addAll}>Add all to order · {rupees(total)}</button> : <button type="button" className="btn btn-primary w-full" onClick={onClose}>Back to the menu</button>}
+        {picks.length > 0 ? <button type="button" className="btn btn-primary w-full" onClick={addAll}>Add all to order · {rupees(total)}</button> : <button type="button" className="btn btn-primary w-full" onClick={() => onClose()}>Back to the menu</button>}
       </Dock>
     </div>
   );

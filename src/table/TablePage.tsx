@@ -106,7 +106,7 @@ export function TablePage({ code }: { code: string }) {
     <Screen>
       <BaoBar step={step} mood={mood} line={line} title={RESTAURANT.name} eyebrow={`Table ${view.code}`} offline={status !== 'live'} />
       {asking ? (
-        <AskBao view={view} send={send} onClose={() => { setAsking(false); setTab('order'); }} />
+        <AskBao view={view} send={send} onClose={(added) => { setAsking(false); setTab(added ? 'order' : 'menu'); }} />
       ) : (
         <>
           <nav aria-label="Table sections" className="sticky top-0 z-20 -mx-5 mb-5 bg-paper/90 px-5 py-2 backdrop-blur">

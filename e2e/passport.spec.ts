@@ -1,0 +1,56 @@
+import { test, expect, buildPassport } from './helpers.ts';
+
+test.describe('Food passport', () => {
+  test('build from delivery apps, see the reveal, and keep it after a refresh', async ({ phone }) => {
+    const p = await phone();
+    await p.goto('/');
+    await p.getByRole('button', { name: 'Build my passport' }).click();
+    await buildPassport(p, { name: 'Anil', allergies: ['Peanuts'] });
+    await expect(p.getByText('TasteMatch passport')).toBeVisible();
+    await expect(p.getByText(/from Zomato, Swiggy/)).toBeVisible();
+    await p.getByRole('button', { name: 'Done' }).click();
+    await p.reload();
+    await expect(p.getByText('Open a table').first()).toBeVisible();
+  });
+
+  test('edge: a wrong code shows an error and lets you retry', async ({ phone }) => {
+    const p = await phone();
+    await p.goto('/');
+    await p.getByRole('button', { name: 'Build my passport' }).click();
+    await p.getByLabel('Mobile number').fill('9876543210');
+    await p.getByRole('button', { name: 'Send code' }).click();
+    await p.getByLabel('4-digit code').fill('1111');
+    await p.getByRole('button', { name: 'Verify' }).click();
+    await expect(p.getByRole('alert').filter({ hasText: 'match' })).toBeVisible();
+    await p.getByLabel('4-digit code').fill('2894');
+    await p.getByRole('button', { name: 'Verify' }).click();
+    await expect(p.getByPlaceholder('Naomi')).toBeVisible();
+  });
+
+  test('edge: no order history gives a 6-dish taste test instead', async ({ phone }) => {
+    const p = await phone();
+    await p.goto('/');
+    await p.getByRole('button', { name: 'Build my passport' }).click();
+    await buildPassport(p, { name: 'Priya', tasteTest: true, diet: 'Jain' });
+    await expect(p.getByText(/from a taste test/)).toBeVisible();
+  });
+
+  test('the food rules screen hides shellfish and egg once you pick Veg', async ({ phone }) => {
+    const p = await phone();
+    await p.goto('/');
+    await p.getByRole('button', { name: 'Build my passport' }).click();
+    await p.getByLabel('Mobile number').fill('9876543210');
+    await p.getByRole('button', { name: 'Send code' }).click();
+    await p.getByLabel('4-digit code').fill('2894');
+    await p.getByRole('button', { name: 'Verify' }).click();
+    await p.getByPlaceholder('Naomi').fill('Veena');
+    await p.getByRole('button', { name: 'Next' }).click();
+    await p.getByRole('button', { name: 'Build my passport' }).click();
+    await expect(p.getByText('Last bit')).toBeVisible({ timeout: 15_000 });
+    await expect(p.getByRole('button', { name: 'Shellfish', exact: true })).toBeVisible();
+    await p.getByRole('button', { name: 'Veg', exact: true }).click();
+    await expect(p.getByRole('button', { name: 'Shellfish', exact: true })).toHaveCount(0);
+    await expect(p.getByRole('button', { name: 'Egg', exact: true })).toHaveCount(0);
+    await expect(p.getByRole('button', { name: 'Eggetarian' })).toBeVisible();
+  });
+});

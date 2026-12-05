@@ -48,8 +48,13 @@ export function useListen() {
     };
     r.onaudiostart = () => { clearTimeout(watchdog); watchdog = undefined; r.onaudiostart = null; };
     const perms = (navigator as Navigator & { permissions?: Permissions }).permissions;
-    if (perms) perms.query({ name: 'microphone' as PermissionName }).then((st) => { if (r.onaudiostart) arm(st.state === 'granted' ? 3000 : 15000); }, () => arm(15000));
-    else arm(15000);
+    // Mic already blocked: don't pretend to listen, use the sample straight away.
+    if (perms) perms.query({ name: 'microphone' as PermissionName }).then((st) => {
+      if (!r.onaudiostart) return;
+      if (st.state === 'denied') { r.onend = null; r.onerror = null; r.abort(); simulate(fallback); return; }
+      arm(st.state === 'granted' ? 3000 : 10000);
+    }, () => arm(10000));
+    else arm(10000);
     r.onresult = (e) => { got = Array.from(e.results).map((x) => x[0].transcript).join(' '); setText(got); };
     r.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture' || e.error === 'network') { r.onend = null; simulate(fallback); } };
     r.onend = () => { clear(); setState(got.trim() ? 'done' : 'error'); };
