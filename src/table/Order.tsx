@@ -14,7 +14,6 @@ import { Emoji } from '../ui/Emoji.tsx';
 import { DishArt } from '../ui/DishArt.tsx';
 import { Bar, Dock, rupees } from '../ui/bits.tsx';
 
-const LINES = ['Bao has already started drooling.', 'The tandoor just got a little warmer.', 'Good choices. Bao approves, loudly.', 'Chef says: great taste runs in this table.'];
 
 export function Order({ view, send, onMenu }: { view: TableView; send: (m: ClientMsg) => void; onMenu: () => void }) {
   const account = useAccount();
@@ -27,7 +26,7 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
   useEffect(() => {
     if (view.orders.length > prevCount.current) {
       setJustSent(view.orders[view.orders.length - 1].number);
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) confetti({ particleCount: 70, spread: 60, origin: { y: 0.35 }, colors: ['#1F4D3A', '#C8432B', '#E9A23B'] });
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) confetti({ particleCount: 70, spread: 60, origin: { y: 0.35 }, colors: ['#FFB020', '#FF4D3D', '#3DDC97'] });
     }
     prevCount.current = view.orders.length;
   }, [view.orders]);
@@ -71,7 +70,7 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
             })}
           </ul>
           <div className="mt-3 flex justify-between px-1 text-[17px]"><span className="font-semibold">Total</span><span className="font-semibold tabular-nums">{rupees(view.total)}</span></div>
-          <p className="px-1 text-[13px] text-sub">Everyone at the table sees this order live. Taxes extra.</p>
+          <p className="px-1 text-[12px] text-sub">👀 Live for the whole table · taxes extra</p>
         </section>
       )}
 
@@ -79,31 +78,30 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
         <div className="flex flex-col items-center gap-3 py-10 text-center">
           <Bao mood="hungry" size={120} />
           <h2 className="font-display text-[28px]">Nothing ordered yet</h2>
-          <p className="text-sub">Pick from the table menu, or ask Bao.</p>
+
           <button type="button" className="btn btn-primary" onClick={onMenu}>Go to the menu</button>
         </div>
       )}
 
       <AnimatePresence>
         {last && justSent === last.number && (
-          <motion.section initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="rounded-[28px] bg-forest p-5 text-center text-card">
+          <motion.section initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="rounded-[28px] bg-forest p-5 text-center text-paper shadow-[0_8px_0_#B97700]">
             <div className="flex justify-center"><Bao mood="eating" tummy={0.85} size={110} /></div>
-            <div className="text-[13px] font-semibold uppercase tracking-wider text-card/70">Order #{last.number} · Table {view.code}</div>
-            <div className="mt-1 font-display text-[30px]">Sent to the kitchen</div>
-            <div className="mt-1 tabular-nums">{rupees(last.total)}</div>
-            <p className="mt-2 text-card/80">{LINES[last.number % LINES.length]}</p>
+            <div className="text-[13px] font-bold uppercase tracking-wider text-paper/70">Order #{last.number} · Table {view.code}</div>
+            <div className="mt-1 font-display text-[34px] leading-none">Sent! 🔥</div>
+            <div className="mt-1 font-display text-[22px] tabular-nums">{rupees(last.total)}</div>
+
           </motion.section>
         )}
       </AnimatePresence>
 
       {view.orders.length > 0 && (
         <section aria-labelledby="live-h" className="rounded-[24px] border border-line bg-card p-4">
-          <h2 id="live-h" className="font-display text-[22px]">Live</h2>
           <ul className="mt-2 space-y-2">
             {view.orders.map((o) => (
               <li key={o.number} className="flex items-center justify-between text-[15px]">
-                <span className="flex items-center gap-2">{o.seen && <Cooking size={40} />}Order #{o.number} · {o.lines.reduce((n, l) => n + l.qty, 0)} items</span>
-                <span className={`rounded-full px-2.5 py-1 text-[13px] font-semibold ${o.seen ? 'bg-forest-soft text-forest' : 'bg-saffron-soft'}`}>{o.seen ? 'Kitchen is cooking' : 'Waiting for kitchen'}</span>
+                <span className="flex items-center gap-2 font-display text-[18px]">{o.seen ? <Cooking size={52} /> : <span className="grid h-[52px] w-[52px] place-items-center"><span className="h-3 w-3 animate-ping rounded-full bg-forest" /></span>}#{o.number}</span>
+                <span className={`rounded-full px-3 py-1.5 text-[14px] font-bold ${o.seen ? 'bg-saffron-soft text-saffron' : 'bg-forest-soft text-forest'}`}>{o.seen ? 'Cooking' : 'Sent'}</span>
               </li>
             ))}
           </ul>
@@ -112,24 +110,24 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
 
       {waiting && (
         <div className="flex items-center gap-3 rounded-[24px] border border-dashed border-line p-4 text-[14px] text-sub">
-          <Bao mood="thinking" size={48} />Once the kitchen picks up your order, I'll ask how each dish was.
+          <Bao mood="thinking" size={48} />Rate it once the kitchen starts.
         </div>
       )}
       {rateable.length > 0 && (
         <section aria-labelledby="rate-h">
           <h2 id="rate-h" className="font-display text-[26px] leading-none">Did it match?</h2>
-          <p className="mb-3 mt-1 text-[14px] text-sub">After you eat, tell Bao. Every rating teaches your passport. +20 points each.</p>
+          <p className="mb-3 mt-1 text-[14px] font-semibold text-forest">+20 points each</p>
           <ul className="space-y-2">
             {rateable.map((id) => {
               const d = dish(id), r = myRatings(id);
               return (
                 <li key={id} className="flex items-center gap-3 rounded-2xl border border-line bg-card p-2.5">
-                  <DishArt dish={d} size={52} />
+                  <DishArt dish={d} size={64} />
                   <div className="min-w-0 flex-1">
-                  <div className="font-medium">{d.name}{braveIds.has(id) && <span className="ml-1.5 rounded bg-plum/10 px-1.5 text-[11px] font-semibold text-plum">Brave Bite</span>}</div>
+                  <div className="font-semibold">{d.name}{braveIds.has(id) && <span className="ml-1.5 rounded bg-plum/10 px-1.5 text-[11px] font-semibold text-plum">Brave Bite</span>}</div>
                   <div className="mt-1.5 flex gap-1" role="group" aria-label={`Rate ${d.name}`}>
-                    {([[1, 'Yes'], [0, 'Kind of'], [-1, 'No']] as const).map(([v, label]) => (
-                      <button type="button" key={v} aria-pressed={r === v} onClick={() => rate(id, v)} className={`min-h-11 rounded-full px-3 text-[13px] font-semibold ${r === v ? (v === 1 ? 'bg-forest text-card' : v === 0 ? 'bg-saffron text-ink' : 'bg-chilli text-card') : 'bg-paper'}`}>{label}</button>
+                    {([[1, 'Loved it', '😍'], [0, 'Kind of', '🙂'], [-1, 'Not for me', '😕']] as const).map(([v, label, face]) => (
+                      <motion.button type="button" key={v} aria-label={label} aria-pressed={r === v} onClick={() => rate(id, v)} whileTap={{ scale: 1.3 }} className={`grid h-12 w-12 place-items-center rounded-2xl text-[24px] ${r === v ? (v === 1 ? 'bg-forest' : v === 0 ? 'bg-saffron' : 'bg-chilli') : 'bg-paper'} ${r !== undefined && r !== v ? 'opacity-40' : ''}`}>{face}</motion.button>
                     ))}
                   </div>
                   </div>
@@ -146,7 +144,7 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
             <Bao mood={allRated ? 'happy' : 'idle'} tummy={allRated ? 1 : 0.85} size={56} />
             <div className="flex-1">
               <div className="font-display text-[22px] leading-none"><NumberFlow value={points} /> <span className="font-sans text-[14px] font-semibold">points</span></div>
-              <div className="text-[13px] text-sub">{points >= REWARD_AT ? 'Free dessert unlocked for your next visit (sample reward).' : `${REWARD_AT - points} more for a free dessert next visit`}</div>
+              <div className="text-[13px] font-semibold text-sub">{points >= REWARD_AT ? '🍨 Free dessert unlocked' : `🍨 ${REWARD_AT - points} to a free dessert`}</div>
             </div>
           </div>
           <div className="mt-3"><Bar value={(points / REWARD_AT) * 100} color="#C8432B" label="Points to free dessert" /></div>
@@ -155,7 +153,7 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
       )}
 
 
-      {view.cart.length > 0 && <Dock><StarBorder as="button" color="#E9A23B" backgroundColor="#1F4D3A" textColor="#FBF8F1" radius={18} thickness={2} className="btn w-full text-[17px] font-semibold" disabled={!view.me} onClick={() => { buzz('success'); send({ t: 'send' }); }}>Send to kitchen · {rupees(view.total)}</StarBorder></Dock>}
+      {view.cart.length > 0 && <Dock><StarBorder as="button" color="#FFF6EA" backgroundColor="#FFB020" textColor="#120E0C" radius={20} thickness={2} className="btn w-full font-display text-[19px] shadow-[0_6px_0_#B97700]" disabled={!view.me} onClick={() => { buzz('success'); send({ t: 'send' }); }}>Send to kitchen · {rupees(view.total)}</StarBorder></Dock>}
     </div>
   );
 }

@@ -31,8 +31,8 @@ export function GuestStart({ code, onFull }: { code: string; onFull: () => void 
       <div className="flex flex-col items-center gap-2 pt-2 text-center">
         <Bao mood="happy" size={110} />
         <div className="eyebrow">Table {code} · {RESTAURANT.name}</div>
-        <h1 className="font-display text-[34px] leading-[1.05]"><BlurText text="Join in two taps" animateBy="words" trigger="load" className="justify-center" /></h1>
-        <p className="text-sub">Pick the taste closest to yours. Bao sorts the menu for the whole table.</p>
+        <h1 className="font-display text-[40px] leading-[1.02]"><BlurText text="Join the table" animateBy="words" trigger="load" className="justify-center" /></h1>
+        <p className="text-[17px] font-semibold text-sub">What's your vibe tonight?</p>
       </div>
       <label className="mt-5 block">
         <span className="mb-1.5 block text-[14px] font-semibold">Your first name <span className="font-normal text-sub">(optional)</span></span>
@@ -41,15 +41,15 @@ export function GuestStart({ code, onFull }: { code: string; onFull: () => void 
       <div className="mt-4 grid grid-cols-2 gap-3">
         {PRESETS.map((p, i) => (
           <motion.button key={p.title} type="button" onClick={() => pick(i)} whileTap={{ scale: 0.96 }} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.06 }}
-            className="flex flex-col items-start gap-2 rounded-[22px] border border-line bg-card p-4 text-left hover:border-forest">
-            <Emoji name={p.emoji} size={44} />
-            <span className="font-display text-[19px] leading-tight">{p.title}</span>
-            <span className="text-[13px] text-sub">{p.line}</span>
+            className="flex flex-col items-start gap-2 rounded-[24px] border-2 border-line bg-card p-4 text-left shadow-[0_6px_0_#3A2E25] hover:border-forest active:translate-y-1 active:shadow-[0_2px_0_#3A2E25]">
+            <Emoji name={p.emoji} size={64} />
+            <span className="font-display text-[21px] leading-[1.05]">{p.title}</span>
+            <span className="text-[12px] font-semibold text-sub">{p.line}</span>
           </motion.button>
         ))}
       </div>
-      <button type="button" onClick={onFull} className="mt-5 min-h-11 w-full text-[15px] font-semibold text-forest underline underline-offset-4">Use my real taste: build a passport</button>
-      <p className="mt-1 text-center text-[12px] text-sub">Guest tastes are sample data.</p>
+      <button type="button" onClick={onFull} className="mt-5 min-h-11 w-full text-[15px] font-semibold text-forest underline underline-offset-4">Build my real passport</button>
+      <p className="mt-1 text-center text-[12px] text-sub">Sample tastes</p>
     </Screen>
   );
 }

@@ -2,7 +2,7 @@ import { Drawer } from 'vaul';
 import { useState } from 'react';
 import { canEat, match, reason } from '../../shared/match.ts';
 import type { Dish, Passport } from '../../shared/types.ts';
-import { DishArt } from '../ui/DishArt.tsx';
+import { DishHero } from '../ui/DishArt.tsx';
 import { Emoji, aromaEmoji } from '../ui/Emoji.tsx';
 import { Radar } from '../ui/Radar.tsx';
 import { Heat, MatchPill, rupees } from '../ui/bits.tsx';
@@ -29,44 +29,37 @@ function Body({ dish, me, inCart, onSet }: { dish: Dish; me: Passport; inCart: n
   return (
     <>
       <div className="overflow-y-auto px-5 pb-4">
-        <div className="relative -mx-5 mb-3 flex justify-center py-5" style={{ background: `radial-gradient(110% 90% at 50% 15%, ${dish.art.sauce}40, ${dish.art.sauce}12 60%, #F5EFE3)` }}><DishArt dish={dish} size={210} /></div>
-        <div className="eyebrow">{dish.course}{dish.tags.length ? ` · ${dish.tags.join(' · ')}` : ''}</div>
-        <Drawer.Title className="mt-1 font-display text-[30px] leading-tight">{dish.name}</Drawer.Title>
-        <div className="mt-2 flex flex-wrap items-center gap-2"><MatchPill score={score} /><span className="text-[15px] text-sub">{reason(me, dish)}</span></div>
-        <p className="mt-3 text-[15px] leading-relaxed text-sub">{dish.desc}</p>
-        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[14px]">
-          <span className="font-semibold">{rupees(dish.price)}</span><Heat level={dish.heat} /><span className="text-sub">Serves {dish.serves}</span><span className="text-sub">{dish.prep} min</span>
-          <span className={`font-semibold ${dish.diet === 'veg' ? 'text-forest' : dish.diet === 'egg' ? 'text-saffron' : 'text-chilli'}`}>{dish.diet === 'veg' ? 'Veg' : dish.diet === 'egg' ? 'Egg' : 'Non-veg'}</span>
+        <div className="relative -mx-5 mb-1 h-[280px]">
+          <DishHero dish={dish} className="absolute inset-0" />
+          <div className="absolute inset-x-5 bottom-3">
+            <Drawer.Title className="font-display text-[34px] leading-[1.02]">{dish.name}</Drawer.Title>
+          </div>
+          <span className="absolute right-4 top-4"><MatchPill score={score} /></span>
         </div>
-        {dish.allergens.length > 0 && <p className="mt-1 text-[13px] text-sub">Contains {dish.allergens.join(', ')}</p>}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-display text-[22px]">{rupees(dish.price)}</span>
+          <Heat level={dish.heat} />
+          <span className={`rounded-md border-2 px-1.5 text-[12px] font-bold ${dish.diet === 'veg' ? 'border-saffron text-saffron' : dish.diet === 'egg' ? 'border-forest text-forest' : 'border-chilli text-chilli'}`}>{dish.diet === 'veg' ? 'VEG' : dish.diet === 'egg' ? 'EGG' : 'NON-VEG'}</span>
+          <span className="rounded-full bg-card px-2.5 py-1 text-[13px] font-semibold">👥 {dish.serves}</span>
+          <span className="rounded-full bg-card px-2.5 py-1 text-[13px] font-semibold">⏱ {dish.prep}m</span>
+          {dish.allergens.map((al) => <span key={al} className="rounded-full bg-chilli-soft px-2.5 py-1 text-[12px] font-bold uppercase text-chilli">{al}</span>)}
+        </div>
+        <p className="mt-2 text-[15px] text-sub">{reason(me, dish)}</p>
 
-        <section className="mt-5 rounded-2xl border border-line bg-card p-4">
-          <h3 className="font-semibold">Taste fingerprint</h3>
-          <div className="flex items-center gap-2">
-            <Radar layers={[{ taste: me.dna, name: 'You', color: '#1F4D3A' }, { taste: dish.taste, name: dish.name, color: '#C8432B' }]} size={190} />
-            <div className="space-y-2 text-[13px]">
-              <div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-chilli" />This dish</div>
-              <div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-forest" />Your taste</div>
-            </div>
-          </div>
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <section className="rounded-[22px] bg-card p-3" aria-label="Taste: you versus this dish">
+            <Radar layers={[{ taste: me.dna, name: 'You', color: '#FFB020' }, { taste: dish.taste, name: dish.name, color: '#FF4D3D' }]} size={150} />
+            <div className="flex justify-center gap-3 text-[12px] font-semibold"><span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-forest" />You</span><span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-chilli" />Dish</span></div>
+          </section>
+          <section className="flex flex-col justify-between rounded-[22px] bg-card p-3" aria-label="Diner ratings, sample data">
+            <div><div className="font-display text-[40px] leading-none">{dish.rating.toFixed(1)}<span className="text-[20px] text-forest">★</span></div></div>
+            <div><div className="font-display text-[40px] leading-none text-saffron">{dish.reorder}%</div><div className="text-[12px] font-semibold text-sub">order again</div></div>
+          </section>
+        </div>
+        <section className="mt-3 rounded-[22px] bg-card p-3" aria-label={`Aroma, ${['', 'gentle', 'fragrant', 'bold'][dish.aromaStrength]}`}>
+          <div className="flex flex-wrap gap-2">{dish.aroma.map((a) => <span key={a} className="inline-flex items-center gap-1.5 rounded-full bg-paper py-1 pl-1 pr-3 text-[14px] font-semibold"><Emoji name={aromaEmoji(a)} size={26} />{a}</span>)}</div>
         </section>
-        <section className="mt-3 rounded-2xl border border-line bg-card p-4">
-          <h3 className="font-semibold">What it smells like</h3>
-          <div className="mt-2 flex items-center gap-2">
-            <div className="flex gap-1" aria-label={`Aroma strength ${dish.aromaStrength} of 3`}>{[1, 2, 3].map((i) => <span key={i} className={`h-2 w-6 rounded-full ${i <= dish.aromaStrength ? 'bg-saffron' : 'bg-line'}`} />)}</div>
-            <span className="text-[14px] text-sub">{['', 'Gentle', 'Fragrant', 'Bold'][dish.aromaStrength]}</span>
-          </div>
-          <div className="mt-2 flex flex-wrap gap-2">{dish.aroma.map((a) => <span key={a} className="inline-flex items-center gap-1.5 rounded-full bg-paper py-1 pl-1.5 pr-3 text-[14px]"><Emoji name={aromaEmoji(a)} size={22} />{a}</span>)}</div>
-        </section>
-        <section className="mt-3 rounded-2xl border border-line bg-card p-4">
-          <h3 className="font-semibold">What diners say</h3>
-          <div className="mt-2 flex gap-6">
-            <div><div className="font-display text-[26px]">{dish.rating.toFixed(1)}</div><div className="text-[12px] text-sub">rating</div></div>
-            <div><div className="font-display text-[26px]">{dish.reorder}%</div><div className="text-[12px] text-sub">would order again</div></div>
-          </div>
-          <ul className="mt-2 space-y-1 text-[14px] italic text-sub">{dish.reviews.map((r) => <li key={r}>"{r}"</li>)}</ul>
-          <p className="mt-2 text-[11px] text-sub">Sample ratings and reviews.</p>
-        </section>
+        <p className="mt-3 text-[15px] italic text-sub">“{dish.reviews[0]}”</p>
       </div>
       <div className="border-t border-line bg-paper px-5 pb-[max(16px,env(safe-area-inset-bottom))] pt-3">
         {ok ? (

@@ -64,7 +64,7 @@ export function TablePage({ code }: { code: string }) {
     return (
       <Screen>
         <div className="flex flex-col gap-5">
-          <div className="flex items-center gap-3"><Bao size={64} mood="happy" /><div><div className="eyebrow">Table {view.code}</div><h1 className="font-display text-[26px] leading-tight">Welcome to {RESTAURANT.name}</h1></div></div>
+          <div className="flex items-center gap-3"><Bao size={64} mood="happy" /><div><div className="eyebrow">Table {view.code}</div><h1 className="font-display text-[30px] leading-[1.02]">{RESTAURANT.name}</h1></div></div>
           {view.members.length > 0 && (
             <div className="flex items-center gap-2 text-[14px] text-sub">
               <div className="flex -space-x-2">{view.members.map((m) => <Avatar key={m.id} name={m.name} color={colorOf(view.members, m.id)} size={28} />)}</div>
@@ -72,7 +72,7 @@ export function TablePage({ code }: { code: string }) {
             </div>
           )}
           <PassportCard p={account.passport} compact />
-          <p className="text-[13px] text-sub">The table sees your name, taste and food rules. Never your number or order history.</p>
+          <p className="text-[13px] text-sub">🔒 Table sees name, taste and food rules only</p>
         </div>
         <Dock>
           <button type="button" className="btn btn-primary w-full" disabled={view.members.length >= 8} onClick={() => { buzz('success'); send({ t: 'join', passport: account.passport! }); }}>{view.members.length >= 8 ? 'This table is full' : 'Join with my passport'}</button>

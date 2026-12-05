@@ -127,7 +127,7 @@ export function Staff() {
               <div className="mt-2 flex items-center gap-4">
                 <svg width="128" height="128" viewBox="0 0 128 128" role="img" aria-label={personas.map(([p, n]) => `${p} ${n}`).join(', ')}>
                   {arcs.map((a) => <motion.path key={a.p} d={a.d} fill="none" stroke={a.color} strokeWidth="18" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.8 }} />)}
-                  <text x="64" y="70" textAnchor="middle" fontSize="22" fontFamily="Fraunces, serif">{personaTotal}</text>
+                  <text x="64" y="70" textAnchor="middle" fontSize="22" fontFamily="Bricolage Grotesque, sans-serif" fontWeight="800" fill="#FFF6EA">{personaTotal}</text>
                 </svg>
                 <ul className="flex-1 space-y-1.5 text-[14px]">{arcs.map((a) => <li key={a.p} className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{ background: a.color }} /><Emoji name={personaEmoji(a.p)} size={18} /><span className="flex-1">{a.p}</span><span className="tabular-nums text-sub">{a.n}</span></li>)}</ul>
               </div>

@@ -41,11 +41,11 @@ export function TopBar({ onBack, title, right }: { onBack?: () => void; title?: 
 }
 
 export function Heat({ level }: { level: number }) {
-  if (!level) return <span className="text-[12px] font-medium text-sub">No heat</span>;
-  return <span aria-label={`Heat ${level} of 3`} className="text-[12px] tracking-tight text-chilli">{'●'.repeat(level)}<span className="text-line">{'●'.repeat(3 - level)}</span></span>;
+  if (!level) return null;
+  return <span role="img" aria-label={`Heat ${level} of 3`} className="inline-flex items-center rounded-full bg-paper/70 px-1.5 py-0.5 backdrop-blur">{Array.from({ length: level }, (_, i) => <img key={i} src="/emoji/hot_pepper_3d.png" alt="" width={18} height={18} className="-mx-0.5" />)}</span>;
 }
 
-export function Bar({ value, color = '#1F4D3A', label }: { value: number; color?: string; label: string }) {
+export function Bar({ value, color = '#FFB020', label }: { value: number; color?: string; label: string }) {
   return (
     <div role="meter" aria-label={label} aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100} className="h-2.5 w-full overflow-hidden rounded-full bg-line">
       <motion.div className="h-full rounded-full" style={{ background: color }} initial={{ width: 0 }} animate={{ width: `${Math.max(0, Math.min(100, value))}%` }} transition={{ type: 'spring', stiffness: 80, damping: 16 }} />

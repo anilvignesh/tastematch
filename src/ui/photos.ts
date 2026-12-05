@@ -1,0 +1,26 @@
+/** Dish photos from Wikimedia Commons (see /credits). Dishes not listed use drawn art. */
+export const PHOTOS: Record<string, string> = {
+  "Paneer Tikka": "/media/paneer-tikka.jpg",
+  "Tandoori Chicken": "/media/tandoori-chicken.jpg",
+  "Amritsari Fish": "/media/amritsari-fish.jpg",
+  "Prawn Koliwada": "/media/prawn-koliwada.jpg",
+  "Masala Peanut Chaat": "/media/masala-peanuts.jpg",
+  "Dal Makhani": "/media/dal-makhani.jpg",
+  "Butter Chicken": "/media/butter-chicken.jpg",
+  "Mutton Rogan Josh": "/media/mutton-rogan-josh.jpg",
+  "Palak Paneer": "/media/palak-paneer.jpg",
+  "Chole Masala": "/media/chole-bhature.jpg",
+  "Egg Curry": "/media/egg-curry.jpg",
+  "Chicken Dum Biryani": "/media/chicken-dum-biryani.jpg",
+  "Veg Pulao": "/media/jain-veg-pulao.jpg",
+  "Jeera Rice": "/media/jeera-rice.jpg",
+  "Butter Naan": "/media/butter-naan.jpg",
+  "Tandoori Roti": "/media/tandoori-roti.jpg",
+  "Laccha Paratha": "/media/laccha-paratha.jpg",
+  "Gulab Jamun": "/media/gulab-jamun.jpg",
+  "Rasmalai": "/media/rasmalai.jpg",
+  "Mango Kulfi": "/media/kulfi-falooda.jpg",
+  "Mango Lassi": "/media/mango-lassi.jpg",
+  "Masala Whisky Sour": "/media/masala-whisky-sour.jpg",
+  "Spicy Guava Margarita": "/media/spicy-guava-margarita.jpg"
+};
