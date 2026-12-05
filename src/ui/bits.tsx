@@ -7,7 +7,7 @@ export function MatchPill({ score, small = false }: { score: number; small?: boo
 }
 
 export function Chip({ children, active = false, onClick, tone = 'default' }: { children: ReactNode; active?: boolean; onClick?: () => void; tone?: 'default' | 'chilli' | 'forest' }) {
-  const base = 'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-[15px] font-medium transition-colors';
+  const base = 'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-[14px] font-medium transition-colors';
   const on = tone === 'chilli' ? 'border-chilli bg-chilli text-card' : 'border-forest bg-forest text-card';
   const Tag = onClick ? 'button' : 'span';
   return <Tag type={onClick ? 'button' : undefined} onClick={onClick} aria-pressed={onClick ? active : undefined} className={`${base} ${active ? on : 'border-line bg-card text-ink'}`}>{children}</Tag>;

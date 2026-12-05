@@ -39,7 +39,7 @@ export function GuestStart({ code, onFull, onPick }: { code: string; onFull: () 
       <div className="flex flex-col items-center gap-2 pt-2 text-center">
         <Bao mood="happy" size={110} />
         <div className="eyebrow">Table {code} · {RESTAURANT.name}</div>
-        <h1 className="font-display text-[40px] leading-[1.02]"><BlurText text="Join the table" animateBy="words" trigger="load" className="justify-center" /></h1>
+        <h1 className="font-display text-[30px] leading-[1.02]"><BlurText text="Join the table" animateBy="words" trigger="load" className="justify-center" /></h1>
         <p className="text-[17px] font-semibold text-sub">What's your vibe tonight?</p>
       </div>
       <label className="mt-5 block">

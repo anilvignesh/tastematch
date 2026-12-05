@@ -52,7 +52,7 @@ export function PassportFlow({ onDone, onCancel }: { onDone: () => void; onCance
         {step === 'phone' && (
           <motion.section key="phone" {...pageAnim} className="flex flex-1 flex-col gap-6">
             <BaoSays>Hi, I'm Bao. Let me learn your taste from what you already eat. No forms.</BaoSays>
-            <h1 className="font-display text-[38px] leading-[1.05]">Your taste, ready at any restaurant.</h1>
+            <h1 className="font-display text-[30px] leading-[1.05]">Your taste, ready at any restaurant.</h1>
             <label className="block">
               <span className="mb-2 block text-[14px] font-semibold">Mobile number</span>
               <div className="flex h-14 items-center gap-2 rounded-2xl border border-line bg-card px-4 focus-within:border-forest">
@@ -65,10 +65,10 @@ export function PassportFlow({ onDone, onCancel }: { onDone: () => void; onCance
         )}
         {step === 'code' && (
           <motion.section key="code" {...pageAnim} className="flex flex-1 flex-col gap-6">
-            <h1 className="font-display text-[34px] leading-[1.05]">Enter the code</h1>
+            <h1 className="font-display text-[28px] leading-[1.05]">Enter the code</h1>
             <p className="-mt-3 text-sub">Sent to +91 {mobile}. For this demo the code is <b className="text-ink">{DEMO_CODE}</b>.</p>
             <input autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={4} value={code} onChange={(e) => { setCode(e.target.value.replace(/\D/g, '')); setCodeErr(''); }} aria-label="4-digit code" aria-invalid={!!codeErr} aria-describedby="code-err"
-              className="h-16 rounded-2xl border border-line bg-card text-center text-[30px] tracking-[.6em] outline-none focus:border-forest" />
+              className="h-16 rounded-2xl border border-line bg-card text-center text-[26px] tracking-[.6em] outline-none focus:border-forest" />
             <p id="code-err" role="alert" className="-mt-3 min-h-5 text-[14px] text-chilli">{codeErr}</p>
             <Dock><button type="button" className="btn btn-primary w-full" disabled={code.length !== 4} onClick={() => { if (code !== DEMO_CODE) { setCodeErr(`That code didn't match. Try ${DEMO_CODE}.`); return; } login(mobile); setStep('name'); }}>Verify</button></Dock>
           </motion.section>
@@ -85,7 +85,7 @@ export function PassportFlow({ onDone, onCancel }: { onDone: () => void; onCance
         )}
         {step === 'sources' && (
           <motion.section key="sources" {...pageAnim} className="flex flex-1 flex-col gap-5">
-            <h1 className="font-display text-[34px] leading-[1.05]">Build it from what you already order</h1>
+            <h1 className="font-display text-[28px] leading-[1.05]">Build it from what you already order</h1>
             <div className="space-y-3">
               {SOURCES.map((s) => {
                 const on = sources.includes(s.id);
@@ -143,7 +143,7 @@ function Importing({ orders, onDone }: { orders: Order[]; onDone: () => void }) 
   return (
     <motion.section {...pageAnim} className="flex flex-1 flex-col items-center gap-5 pt-6 text-center">
       <Bao mood="eating" tummy={orders.length ? shown / orders.length : 1} size={140} label="Bao reading your orders" />
-      <h1 className="font-display text-[30px] leading-tight">Reading your orders…</h1>
+      <h1 className="font-display text-[26px] leading-tight">Reading your orders…</h1>
       <p className="-mt-3 tabular-nums text-sub" aria-live="polite">{total} orders, {shown} dishes</p>
       <ul className="w-full space-y-2 text-left">
         <AnimatePresence initial={false} mode="popLayout">
@@ -176,7 +176,7 @@ function TasteTest({ onDone }: { onDone: (o: Order[]) => void }) {
       <AnimatePresence mode="wait">
         <motion.div key={c[0]} initial={{ opacity: 0, rotate: -2, y: 20 }} animate={{ opacity: 1, rotate: 0, y: 0 }} exit={{ opacity: 0, x: -60, rotate: -6 }} className="rounded-[28px] border border-line bg-card p-6 text-center">
           <div className="eyebrow">{c[1]}</div>
-          <div className="mt-2 font-display text-[34px] leading-tight">{c[0]}</div>
+          <div className="mt-2 font-display text-[28px] leading-tight">{c[0]}</div>
         </motion.div>
       </AnimatePresence>
       <div className="grid grid-cols-3 gap-2">

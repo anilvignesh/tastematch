@@ -32,7 +32,7 @@ function Body({ dish, me, inCart, onSet }: { dish: Dish; me: Passport; inCart: n
         <div className="relative -mx-5 mb-1 h-[280px]">
           <DishHero dish={dish} className="absolute inset-0" />
           <div className="absolute inset-x-5 bottom-3">
-            <Drawer.Title className="font-display text-[34px] leading-[1.02]">{dish.name}</Drawer.Title>
+            <Drawer.Title className="font-display text-[28px] leading-[1.02]">{dish.name}</Drawer.Title>
           </div>
           <span className="absolute right-4 top-4"><MatchPill score={score} /></span>
         </div>
@@ -52,8 +52,8 @@ function Body({ dish, me, inCart, onSet }: { dish: Dish; me: Passport; inCart: n
             <div className="flex justify-center gap-3 text-[12px] font-semibold"><span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-forest" />You</span><span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-chilli" />Dish</span></div>
           </section>
           <section className="flex flex-col justify-between rounded-[22px] bg-card p-3" aria-label="Diner ratings, sample data">
-            <div><div className="font-display text-[40px] leading-none">{dish.rating.toFixed(1)}<span className="text-[20px] text-forest">★</span></div></div>
-            <div><div className="font-display text-[40px] leading-none text-saffron">{dish.reorder}%</div><div className="text-[12px] font-semibold text-sub">order again</div></div>
+            <div><div className="font-display text-[30px] leading-none">{dish.rating.toFixed(1)}<span className="text-[20px] text-forest">★</span></div></div>
+            <div><div className="font-display text-[30px] leading-none text-saffron">{dish.reorder}%</div><div className="text-[12px] font-semibold text-sub">order again</div></div>
           </section>
         </div>
         <section className="mt-3 rounded-[22px] bg-card p-3" aria-label={`Aroma, ${['', 'gentle', 'fragrant', 'bold'][dish.aromaStrength]}`}>

@@ -28,7 +28,7 @@ export function AskBao({ view, send, onClose }: { view: TableView; send: (m: Cli
     return (
       <Shell onClose={() => onClose()}>
         <Bao mood="idle" size={120} />
-        <h1 className="text-center font-display text-[30px] leading-tight">Who's asking?</h1>
+        <h1 className="text-center font-display text-[26px] leading-tight">Who's asking?</h1>
         <div className="mt-2 grid w-full gap-3">
           <button type="button" className="btn btn-ghost w-full" onClick={() => setOrder([me])}>Just me</button>
           <button type="button" className="btn btn-primary w-full" onClick={() => setOrder([me, ...noPhone])}>Me + {noPhone.length === 1 ? noPhone[0].name : `${noPhone.length} friends`}, taking turns</button>
@@ -43,7 +43,7 @@ export function AskBao({ view, send, onClose }: { view: TableView; send: (m: Cli
     return (
       <Shell onClose={() => onClose()}>
         <Avatar name={next.name} color={colorOf(view.members, next.id)} size={88} />
-        <h1 className="text-center font-display text-[32px] leading-tight">Pass the phone to {next.name}</h1>
+        <h1 className="text-center font-display text-[26px] leading-tight">Pass the phone to {next.name}</h1>
         <p className="text-center text-sub">The last wish stays secret until the reveal.</p>
         <Dock><button type="button" className="btn btn-primary w-full" onClick={() => setHandoff(false)}>I'm {next.name}</button></Dock>
       </Shell>
@@ -156,7 +156,7 @@ function Reveal({ view, turns, send, onClose }: { view: TableView; turns: Turn[]
   };
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3"><Bao mood="happy" size={72} /><h1 className="font-display text-[30px] leading-tight">{turns.length > 1 ? 'Everyone gets a match' : 'Your pick'}</h1></div>
+      <div className="flex items-center gap-3"><Bao mood="happy" size={72} /><h1 className="font-display text-[26px] leading-tight">{turns.length > 1 ? 'Everyone gets a match' : 'Your pick'}</h1></div>
       {turns.map((t, i) => (
         <motion.div key={t.member.id} initial={{ opacity: 0, y: 20, rotate: -1 }} animate={{ opacity: 1, y: 0, rotate: 0 }} transition={{ delay: i * 0.25 }} className="rounded-[24px] border border-line bg-card p-4">
           <div className="flex items-center gap-2"><Avatar name={t.member.name} color={colorOf(view.members, t.member.id)} size={28} /><span className="font-semibold">{t.member.name}</span><span className="truncate text-[13px] italic text-sub">"{t.text}"</span></div>

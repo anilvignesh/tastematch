@@ -59,7 +59,7 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
     <div className="flex flex-col gap-5">
       {view.cart.length > 0 && (
         <section aria-labelledby="cart-h">
-          <h2 id="cart-h" className="mb-3 font-display text-[28px] leading-none">{view.orders.length ? 'Add to your order' : 'Your order'}</h2>
+          <h2 id="cart-h" className="mb-3 font-display text-[24px] leading-none">{view.orders.length ? 'Add to your order' : 'Your order'}</h2>
           <ul ref={cartList} className="divide-y divide-line rounded-[24px] border border-line bg-card px-3">
             {view.cart.map((l) => {
               const d = dish(l.dishId);
@@ -88,7 +88,7 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
       {view.cart.length === 0 && !last && (
         <div className="flex flex-col items-center gap-3 py-10 text-center">
           <Bao mood="hungry" size={120} />
-          <h2 className="font-display text-[28px]">Nothing ordered yet</h2>
+          <h2 className="font-display text-[24px]">Nothing ordered yet</h2>
 
           <button type="button" className="btn btn-primary" onClick={onMenu}>Go to the menu</button>
         </div>
@@ -99,7 +99,7 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
           <motion.section initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="rounded-[28px] bg-forest p-5 text-center text-paper shadow-[0_8px_0_#B97700]">
             <div className="flex justify-center"><Bao mood="eating" tummy={0.85} size={110} /></div>
             <div className="text-[13px] font-bold uppercase tracking-wider text-paper/70">Order #{last.number} · Table {view.code}</div>
-            <div className="mt-1 font-display text-[34px] leading-none">Sent! 🔥</div>
+            <div className="mt-1 font-display text-[28px] leading-none">Sent! 🔥</div>
             <div className="mt-1 font-display text-[22px] tabular-nums">{rupees(last.total)}</div>
 
           </motion.section>
@@ -126,7 +126,7 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
       )}
       {rateable.length > 0 && (
         <section aria-labelledby="rate-h">
-          <h2 id="rate-h" className="font-display text-[26px] leading-none">Did it match?</h2>
+          <h2 id="rate-h" className="font-display text-[22px] leading-none">Did it match?</h2>
           <p className="mb-3 mt-1 text-[14px] font-semibold text-forest">+20 points each</p>
           <ul className="space-y-2">
             {rateable.map((id) => {
@@ -164,7 +164,7 @@ export function Order({ view, send, onMenu }: { view: TableView; send: (m: Clien
       )}
 
 
-      {view.cart.length > 0 && <Dock>{confirmSend && picking.length > 0 && <p role="status" className="mb-2 text-center text-[14px] font-semibold text-ink">{names(picking.map((m) => m.name))} {picking.length === 1 ? "hasn't" : "haven't"} added anything yet.</p>}<StarBorder as="button" color="#FFF6EA" backgroundColor="#FFB020" textColor="#120E0C" radius={20} thickness={2} className="btn w-full font-display text-[19px] shadow-[0_6px_0_#B97700]" disabled={!view.me} onClick={() => { if (picking.length && !confirmSend) { buzz(); setConfirmSend(true); return; } buzz('success'); send({ t: 'send' }); }}>{confirmSend && picking.length ? `Send anyway · ${rupees(view.total)}` : `Send to kitchen · ${rupees(view.total)}`}</StarBorder></Dock>}
+      {view.cart.length > 0 && <Dock>{confirmSend && picking.length > 0 && <p role="status" className="mb-2 text-center text-[14px] font-semibold text-ink">{names(picking.map((m) => m.name))} {picking.length === 1 ? "hasn't" : "haven't"} added anything yet.</p>}<StarBorder as="button" color="#FFF6EA" backgroundColor="#FFB020" textColor="#120E0C" radius={20} thickness={2} className="btn w-full font-display text-[19px]" disabled={!view.me} onClick={() => { if (picking.length && !confirmSend) { buzz(); setConfirmSend(true); return; } buzz('success'); send({ t: 'send' }); }}>{confirmSend && picking.length ? `Send anyway · ${rupees(view.total)}` : `Send to kitchen · ${rupees(view.total)}`}</StarBorder></Dock>}
     </div>
   );
 }

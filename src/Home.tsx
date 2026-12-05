@@ -19,7 +19,7 @@ export function Home() {
           <Bao size={150} />
           <div>
             <div className="eyebrow">TasteMatch</div>
-            <h1 className="mt-2 font-display text-[46px] leading-[1.0]"><BlurText text="Know what you'll love before you order." animateBy="words" trigger="load" stepDuration={0.3} /></h1>
+            <h1 className="mt-2 font-display text-[38px] leading-[1.0]"><BlurText text="Know what you'll love before you order." animateBy="words" trigger="load" stepDuration={0.3} /></h1>
             <p className="mt-4 text-[18px] font-semibold text-sub">Scan. Match. Eat.</p>
           </div>
         </div>
